@@ -22,4 +22,6 @@ Se recorrió la tienda en navegador, se verificaron los importes USD 25.75, USD 
 
 Las seis capturas se encuentran en `docs/unidad2/evidencias`. El informe Word fue abierto en Word, exportado para comprobación y revisado visualmente en sus 13 páginas. Contiene 11 páginas de desarrollo más portada y bibliografía.
 
+La versión final completa la plantilla DOCX proporcionada, con Calibri y cabeceras verdes. Se conservaron los catorce marcadores, la numeración 1–12, las cuatro geometrías de sección y las partes de estilos y numeración del documento de referencia. La comprobación detallada está en `docs/unidad2/resultados_plantilla.json`.
+
 La semilla SQL publicada contiene cuentas ficticias sin contraseñas utilizables. Las cuentas del personal se configuran localmente mediante `tools/crear_usuario.php`.

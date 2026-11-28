@@ -11,7 +11,8 @@
     "El esquema comercial, los nombres de categorías y los productos se contrastaron con sql/comercio.sql y la lógica del módulo.",
     "Las referencias primarias se verificaron durante la preparación del informe el 28 de noviembre de 2026.",
     "Los pedidos y sus importes corresponden a datos ficticios del ejercicio académico. La revisión académica final corresponde al equipo.",
-    "El repositorio y el sitio público tienen acceso verificado. Se registran por separado trece pruebas funcionales locales, cuatro comprobaciones locales del instalador y diez pruebas HTTP del alojamiento público."
+    "El repositorio y el sitio público tienen acceso verificado. Se registran por separado trece pruebas funcionales locales, cuatro comprobaciones locales del instalador y diez pruebas HTTP del alojamiento público.",
+    "El informe se completó en la plantilla DOCX docente: Calibri, títulos verdes, tabla de identificación, matriz de evidencias y estructura de doce apartados. Revisión visual final de trece páginas realizada en Word."
   ],
   "portada": {
     "institucion": "Universidad Agraria del Ecuador",
@@ -344,7 +345,8 @@
       "numero": 4,
       "titulo": "4. Análisis de requerimientos y flujo de compra",
       "paginas_desarrollo": [
-        3
+        3,
+        4
       ],
       "parrafos": [
         "Los requisitos convierten el recorrido comercial en conductas observables. La aceptación se establece con operaciones sobre el módulo y con consulta de los registros persistidos. Una captura documenta un estado de la interfaz y se relaciona con el resultado de la prueba correspondiente."
@@ -562,7 +564,8 @@
       "paginas_desarrollo": [
         5,
         6,
-        7
+        7,
+        8
       ],
       "parrafos": [
         "Las seis figuras corresponden al módulo ejecutado con datos ficticios. Documentan catálogo, incorporación al carrito, actualización, eliminación, validación y consulta de una constancia. Las capturas muestran los estados relevantes y mantienen ocultos el token secreto y las credenciales."
@@ -1323,5 +1326,13 @@
       "total": 10,
       "correctas": 10
     }
-  ]
+  ],
+  "plantilla_documental": {
+    "plantilla": "Tarea_Unidad2_S6_S7_S8.docx",
+    "sha256_plantilla": "e3c33be24c31b8d4a498834dbd383c26a3d1c47e543f7b8f4bb06b3c0c5864a0",
+    "estado": "ADAPTADO_Y_REVISADO_EN_WORD",
+    "paginas_totales": 13,
+    "paginas_desarrollo": 11,
+    "constructor": "tools/adaptar_informe_plantilla.py"
+  }
 }

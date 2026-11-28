@@ -79,6 +79,14 @@ Los pedidos son simulados, no acreditan pagos bancarios y utilizan información 
 
 El informe editable se encuentra en `docs/unidad2/Informe_Unidad2_Garras_y_Huellas.docx` en el repositorio y se incluye en `docs/unidad2` del ZIP. La guía de exposición está en `docs/unidad2/GUIA_EXPOSICION.md`. El informe identifica las responsabilidades asignadas a los integrantes y los componentes entregados en cada área.
 
+El informe final completa la plantilla DOCX proporcionada: conserva Calibri, títulos y cabeceras verdes, numeración 1–12 y las tablas de identificación, evidencias, pruebas, riesgos, indicadores y contribuciones. Fue revisado en Word en sus 13 páginas, con 11 páginas de desarrollo. `docs/unidad2/resultados_plantilla.json` registra las comprobaciones de formato y conservación de la referencia.
+
+Para volver a completar esa plantilla con Python, Pillow y lxml, indicar la ruta al DOCX original. El constructor comprueba su huella antes de producir una copia y conserva el archivo original. La salida debe revisarse visualmente antes de reemplazar el informe del repositorio.
+
+```powershell
+python tools/adaptar_informe_plantilla.py --plantilla "Tarea_Unidad2_S6_S7_S8.docx"
+```
+
 Para regenerar el paquete desde el workspace de preparación se utiliza `tools/preparar_entrega.py` con Python. Este comando reúne los archivos necesarios y elimina credenciales del contenido de instalación que incorpora al ZIP.
 
 ## Herramientas y autoría

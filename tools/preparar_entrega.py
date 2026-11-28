@@ -79,6 +79,7 @@ def prepare_delivery():
         "index.php", ".htaccess", "config.php", "sql/.htaccess",
         "Dockerfile", "railway.json", ".dockerignore",
         "tools/instalar_comercio.php", "tools/instalar_sistema.php", "tools/crear_usuario.php",
+        "tools/adaptar_informe_plantilla.py",
         "pruebas/comercio.mjs", "pruebas/despliegue.mjs", "pruebas/publicacion.mjs",
     ):
         add_file(files, name)
@@ -90,6 +91,7 @@ def prepare_delivery():
     add_file(files, "README_UNIDAD2.md", "README.md")
     add_file(files, "docs/unidad2/GUIA_EXPOSICION.md")
     add_file(files, "docs/unidad2/PUBLICACION.md")
+    add_file(files, "docs/unidad2/contenido_informe.json")
 
     evidence = ROOT / "docs" / "unidad2" / "evidencias"
     if evidence.is_dir():

@@ -1,0 +1,38 @@
+{
+  "fecha": "2026-11-28",
+  "plantilla": "Tarea_Unidad2_S6_S7_S8.docx",
+  "sha256_plantilla": "e3c33be24c31b8d4a498834dbd383c26a3d1c47e543f7b8f4bb06b3c0c5864a0",
+  "estado": "ADAPTADO_Y_REVISADO_EN_WORD",
+  "paginas_totales": 13,
+  "paginas_desarrollo": 11,
+  "apartados_numerados": 12,
+  "tablas": 11,
+  "capturas": 6,
+  "diagramas": 1,
+  "marcadores_conservados": 14,
+  "secciones_word_con_geometria_preservada": 4,
+  "partes_preservadas_byte_a_byte": [
+    "_rels/.rels",
+    "word/footnotes.xml",
+    "word/endnotes.xml",
+    "word/theme/theme1.xml",
+    "word/settings.xml",
+    "word/numbering.xml",
+    "word/styles.xml",
+    "word/webSettings.xml",
+    "word/fontTable.xml",
+    "docProps/custom.xml"
+  ],
+  "comprobaciones": [
+    "Referencia original y copia retenida sin modificaciones.",
+    "Calibri, colores verdes, numeración, rejillas y cuatro geometrías de sección conservados.",
+    "Tabla de identificación, diez tablas de la plantilla y catálogo complementario completados.",
+    "Seis capturas y diagrama con bytes idénticos a las evidencias originales.",
+    "Marcadores originales y relaciones existentes conservados; enlaces públicos clicables.",
+    "Pie actualizado mediante sustitución textual sin alterar anclajes ni formato.",
+    "Trece páginas exportadas desde Word y revisadas visualmente.",
+    "Última copia con restauración de marcadores idéntica píxel a píxel a la versión visual aprobada.",
+    "Contraseña del personal ausente del paquete del documento."
+  ],
+  "asistencia": "Adaptación, revisión y documentación preparadas con asistencia de Codex; revisión académica final a cargo del equipo."
+}
