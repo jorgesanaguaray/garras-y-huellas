@@ -1,0 +1,1327 @@
+{
+  "version": 1,
+  "idioma": "es-EC",
+  "estado_documental": "LISTO_PARA_REVISION_ACADEMICA",
+  "fecha_preparacion": "2026-11-28",
+  "titulo": "Garras y Huellas - Módulo de catálogo, carrito de compras y pedidos simulados",
+  "notas_editoriales": [
+    "Contenido del informe actualizado con los resultados registrados de las pruebas funcionales y del instalador.",
+    "La revisión visual del informe confirmó trece páginas totales y once páginas de desarrollo, excluidas portada y bibliografía.",
+    "Las responsabilidades del equipo se asignaron para organizar la entrega. El desarrollo, las pruebas y el informe se prepararon con asistencia de Codex.",
+    "El esquema comercial, los nombres de categorías y los productos se contrastaron con sql/comercio.sql y la lógica del módulo.",
+    "Las referencias primarias se verificaron durante la preparación del informe el 28 de noviembre de 2026.",
+    "Los pedidos y sus importes corresponden a datos ficticios del ejercicio académico. La revisión académica final corresponde al equipo.",
+    "El repositorio y el sitio público tienen acceso verificado. Se registran por separado trece pruebas funcionales locales, cuatro comprobaciones locales del instalador y diez pruebas HTTP del alojamiento público."
+  ],
+  "portada": {
+    "institucion": "Universidad Agraria del Ecuador",
+    "facultad_segun_avance": "Facultad de Ciencias Agrarias",
+    "carrera_segun_avance": "Ingeniería de Ciencias de la Computación",
+    "asignatura": "Sistemas de Información Avanzada",
+    "unidad": "Unidad 2 - Semanas 6, 7 y 8",
+    "tipo_actividad": "Tarea autónoma integradora",
+    "paralelo": "6SB",
+    "grupo": "6",
+    "docente_segun_avance": "MSc. Carlota Delgado Vera",
+    "integrantes": [
+      {
+        "nombre": "Luna Peñafiel Romina",
+        "responsabilidad": "Análisis del modelo B2C y requerimientos",
+        "estado_responsabilidad": "ASIGNADA_PARA_ORGANIZAR_LA_ENTREGA"
+      },
+      {
+        "nombre": "Pérez Abad Evelyn",
+        "responsabilidad": "Interfaz de catálogo y carrito",
+        "estado_responsabilidad": "ASIGNADA_PARA_ORGANIZAR_LA_ENTREGA"
+      },
+      {
+        "nombre": "Saa Chichande Solange",
+        "responsabilidad": "Pruebas funcionales y evidencias",
+        "estado_responsabilidad": "ASIGNADA_PARA_ORGANIZAR_LA_ENTREGA"
+      },
+      {
+        "nombre": "Sanaguaray Gusqui Jorge",
+        "responsabilidad": "Lógica comercial, migración e integridad concurrente",
+        "estado_responsabilidad": "ASIGNADA_PARA_ORGANIZAR_LA_ENTREGA"
+      },
+      {
+        "nombre": "Solís Calderón Dayanna",
+        "responsabilidad": "Informe, indicadores y preparación de la exposición",
+        "estado_responsabilidad": "ASIGNADA_PARA_ORGANIZAR_LA_ENTREGA"
+      }
+    ],
+    "repositorio_o_entrega": "https://github.com/jorgesanaguaray/garras-y-huellas",
+    "demo_local": "http://localhost/garras_y_huellas/",
+    "fecha_entrega": "2026-12-02",
+    "hora_cierre_moodle": null,
+    "duracion_maxima_exposicion_minutos": 5,
+    "fuente_datos_identificacion": "output/pdf/SIA_S7_6SB_Grupo06_AvanceProyecto_Final.pdf, página 1",
+    "verificacion_correspondencia": "El mismo documento describe en su segunda página la ampliación de Garras y Huellas con alimentos, accesorios, carrito en sesión PHP y pedidos con pago simulado.",
+    "publicacion": {
+      "repositorio": {
+        "estado_verificado": "VERIFICADO",
+        "url": "https://github.com/jorgesanaguaray/garras-y-huellas",
+        "fecha_verificacion": "2026-11-28",
+        "metodo_verificacion": "Solicitud anónima a la API de GitHub con HTTP 200 y private igual a false",
+        "commit_verificado": "e629328"
+      },
+      "demo": {
+        "estado_verificado": "VERIFICADO",
+        "url": "https://garras-y-huellas-production.up.railway.app/",
+        "fecha_verificacion": "2026-11-28",
+        "metodo_verificacion": "HTTP 200, inspección del catálogo en navegador y diez comprobaciones HTTP públicas con datos ficticios",
+        "alcance_verificado": "Catálogo, carrito, confirmación simulada, consulta persistente, cookie y protecciones de acceso de los casos PUB01 a PUB10",
+        "registro_pruebas": "docs/unidad2/resultados_publicacion.json"
+      }
+    },
+    "periodo_documentado": "Noviembre y diciembre de 2026",
+    "nota_fecha_entrega": "Entrega el 2 de diciembre de 2026 conforme al horario de cierre fijado en Moodle."
+  },
+  "plan_paginas_desarrollo": [
+    {
+      "pagina": 1,
+      "secciones": [
+        1,
+        2
+      ],
+      "contenido": "Resumen ejecutivo y continuidad del caso con componentes reutilizados"
+    },
+    {
+      "pagina": 2,
+      "secciones": [
+        3
+      ],
+      "contenido": "Objetivo, clientes, modelo B2C y catálogo de prueba"
+    },
+    {
+      "pagina": 3,
+      "secciones": [
+        4
+      ],
+      "contenido": "Requerimientos RF-01 a RF-08 y flujo de compra"
+    },
+    {
+      "pagina": 4,
+      "secciones": [
+        5
+      ],
+      "contenido": "Arquitectura, modelo de datos y persistencia transaccional"
+    },
+    {
+      "pagina": 5,
+      "secciones": [
+        6
+      ],
+      "contenido": "Catálogo y carrito con dos artículos",
+      "figuras": [
+        1,
+        2
+      ]
+    },
+    {
+      "pagina": 6,
+      "secciones": [
+        6
+      ],
+      "contenido": "Actualización de cantidades y eliminación de un artículo",
+      "figuras": [
+        3,
+        4
+      ]
+    },
+    {
+      "pagina": 7,
+      "secciones": [
+        6
+      ],
+      "contenido": "Validación y constancia de pedido",
+      "figuras": [
+        5,
+        6
+      ]
+    },
+    {
+      "pagina": 8,
+      "secciones": [
+        7
+      ],
+      "contenido": "Pruebas funcionales y comprobaciones adicionales"
+    },
+    {
+      "pagina": 9,
+      "secciones": [
+        8
+      ],
+      "contenido": "Riesgos y controles verificables"
+    },
+    {
+      "pagina": 10,
+      "secciones": [
+        9
+      ],
+      "contenido": "Indicadores calculados e integración con Business Intelligence"
+    },
+    {
+      "pagina": 11,
+      "secciones": [
+        10,
+        11
+      ],
+      "contenido": "Resultados y responsabilidades asignadas al equipo"
+    }
+  ],
+  "secciones": [
+    {
+      "numero": 1,
+      "titulo": "1. Resumen ejecutivo del proyecto",
+      "paginas_desarrollo": [
+        1
+      ],
+      "parrafos": [
+        "Garras y Huellas dispone de un sistema académico para administrar clientes, mascotas, citas e historiales clínicos. La Unidad 2 amplía ese caso con un canal B2C para solicitar alimentos y accesorios con retiro en la clínica. La solución incorpora ocho productos en dos categorías, un carrito conservado en sesión PHP y pedidos persistentes en MariaDB. El comprador puede agregar artículos, cambiar cantidades, eliminarlos y revisar el importe antes de completar datos ficticios de contacto. La confirmación utiliza un pago expresamente SIMULADO y genera una constancia consultable mediante un token secreto. El servidor valida precios y existencias, coordina el stock con transacciones y evita duplicados mediante idempotencia. Las seis pruebas funcionales obligatorias cumplieron sus criterios. El conjunto aislado produjo dos pedidos de prueba por USD 61,25. Las evidencias documentan el recorrido y los controles de integridad. Otras comprobaciones verifican concurrencia, repetición de solicitudes e instalación repetible."
+      ],
+      "validacion": {
+        "rango_palabras": [
+          120,
+          180
+        ],
+        "palabras": 145,
+        "estado_resultado_principal": "COMPROBADO_EN_PRUEBAS",
+        "fuente": "docs/unidad2/resultados_pruebas.json"
+      }
+    },
+    {
+      "numero": 2,
+      "titulo": "2. Antecedentes: continuidad de la Unidad 1",
+      "paginas_desarrollo": [
+        1
+      ],
+      "parrafos": [
+        "El proyecto base representa la gestión interna de una clínica veterinaria. Su aplicación PHP organiza clientes, mascotas, citas, atenciones y personal con roles de Administrador, Veterinario y Recepcionista. El README identifica la entrega como una reconstrucción académica basada en documentación previa y declara que los registros iniciales son ficticios. Esta condición se mantiene en el módulo comercial y en los ejemplos del informe.",
+        "La ampliación conserva la organización Garras y Huellas y añade el recorrido de un comprador externo. La continuidad se apoya en la arquitectura y en los datos pertinentes del sistema. Los historiales clínicos pertenecen al ámbito interno y el catálogo utiliza información de productos destinada a la consulta pública. El avance de Semana 7 ya planteó alimentos, accesorios, retiro en clínica y simulación del pago como alcance de la ampliación."
+      ],
+      "tablas": [
+        {
+          "numero": 1,
+          "titulo": "Componentes reutilizados del proyecto base",
+          "columnas": [
+            "Elemento de la Unidad 1",
+            "Reutilización en la Unidad 2",
+            "Evidencia del proyecto"
+          ],
+          "filas": [
+            [
+              "Arquitectura PHP y conexión PDO a MariaDB",
+              "La ampliación usa el mismo punto de entrada y la conexión existente. La migración comercial incorpora sus tablas de forma aditiva.",
+              "index.php, app/bootstrap.php, config.php y sql/comercio.sql"
+            ],
+            [
+              "Roles y gestión interna",
+              "Se conserva la separación del personal de la clínica. El comprador consulta la tienda pública y el personal utiliza las páginas internas autorizadas.",
+              "app/bootstrap.php, app/actions.php y app/views.php"
+            ],
+            [
+              "Marca y proceso de atención",
+              "Se utiliza el nombre Garras y Huellas y el retiro en la clínica como vínculo operativo entre el canal comercial y el caso veterinario.",
+              "README.md y avance de Semana 7"
+            ]
+          ]
+        }
+      ],
+      "fuentes": [
+        "LOCAL_README",
+        "LOCAL_AVANCE"
+      ]
+    },
+    {
+      "numero": 3,
+      "titulo": "3. Objetivo, clientes y modelo comercial",
+      "paginas_desarrollo": [
+        2
+      ],
+      "parrafos": [
+        "El objetivo general es incorporar a Garras y Huellas un módulo de compra de prueba que permita consultar productos para mascotas, administrar un carrito y generar un pedido persistente, con cálculos y disponibilidad verificados por el servidor. El recorrido debe producir una constancia identificable y permitir consultar su registro después de confirmar la operación.",
+        "El cliente objetivo es una persona responsable de una mascota que busca alimento o accesorios y puede retirar su pedido en la clínica. Los clientes actuales constituyen un segmento potencial por su relación con la organización. El prototipo admite la compra de prueba con datos mínimos de contacto y permite evaluar el recorrido público sin exigir el acceso del personal veterinario.",
+        "Se selecciona el modelo B2C porque la organización ofrece productos al consumidor final y administra el catálogo, los precios y las existencias. La clínica actúa como oferente y el comprador solicita unidades para uso particular. El retiro en el establecimiento delimita la operación logística del ejercicio y facilita mostrar una confirmación comprensible.",
+        "B2C describe la relación comercial entre los actores. PHP 8, PDO, MariaDB y XAMPP describen la plataforma técnica con la que se ejecuta esa relación. La selección de esas herramientas permite extender el proyecto previo y conservar sus formas de conexión, presentación y despliegue local."
+      ],
+      "tablas": [
+        {
+          "numero": 2,
+          "titulo": "Reglas comerciales del prototipo",
+          "columnas": [
+            "Regla",
+            "Aplicación"
+          ],
+          "filas": [
+            [
+              "Oferta",
+              "Ocho productos de prueba distribuidos entre Alimentos y Accesorios. Cada ficha informa nombre, precio en USD y stock."
+            ],
+            [
+              "Cantidad",
+              "La compra admite cantidades enteras positivas y respeta las unidades disponibles."
+            ],
+            [
+              "Importes",
+              "Cada subtotal resulta de multiplicar la cantidad por el precio vigente validado en el servidor. El total resulta de sumar los subtotales."
+            ],
+            [
+              "Retiro",
+              "El pedido se prepara para retiro en clínica. El prototipo define un cargo de envío de USD 0,00 y presenta sus reglas económicas en el resumen."
+            ],
+            [
+              "Pago",
+              "La interfaz identifica el pago como SIMULADO. Los contactos y pedidos de demostración se crean con información ficticia."
+            ],
+            [
+              "Confirmación",
+              "La constancia identifica el pedido y muestra detalle, importe y estado. La consulta requiere el token secreto asociado al registro."
+            ]
+          ]
+        },
+        {
+          "numero": 3,
+          "titulo": "Catálogo inicial de productos de prueba",
+          "columnas": [
+            "Categoría",
+            "Producto",
+            "Precio inicial en USD"
+          ],
+          "filas": [
+            [
+              "Alimentos",
+              "Alimento para perro adulto 2 kg",
+              "18,50"
+            ],
+            [
+              "Alimentos",
+              "Alimento para gato adulto 1 kg",
+              "12,75"
+            ],
+            [
+              "Alimentos",
+              "Alimento para cachorro 1 kg",
+              "11,90"
+            ],
+            [
+              "Alimentos",
+              "Premios para perro 150 g",
+              "4,50"
+            ],
+            [
+              "Accesorios",
+              "Collar ajustable",
+              "7,25"
+            ],
+            [
+              "Accesorios",
+              "Correa de paseo",
+              "9,90"
+            ],
+            [
+              "Accesorios",
+              "Comedero de acero inoxidable",
+              "8,50"
+            ],
+            [
+              "Accesorios",
+              "Pelota de juego",
+              "5,75"
+            ]
+          ],
+          "fuente": "sql/comercio.sql",
+          "nota": "Precios de la semilla de demostración. Contrastar precio y stock vigentes en el servidor al ejecutar las pruebas."
+        }
+      ],
+      "fuentes": [
+        "LOCAL_CONSIGNA",
+        "LOCAL_AVANCE"
+      ],
+      "verificacion_documental": "Los ocho productos, sus categorías y precios iniciales corresponden a sql/comercio.sql."
+    },
+    {
+      "numero": 4,
+      "titulo": "4. Análisis de requerimientos y flujo de compra",
+      "paginas_desarrollo": [
+        3
+      ],
+      "parrafos": [
+        "Los requisitos convierten el recorrido comercial en conductas observables. La aceptación se establece con operaciones sobre el módulo y con consulta de los registros persistidos. Una captura documenta un estado de la interfaz y se relaciona con el resultado de la prueba correspondiente."
+      ],
+      "tablas": [
+        {
+          "numero": 4,
+          "titulo": "Requerimientos funcionales y criterios de aceptación",
+          "columnas": [
+            "ID",
+            "Requerimiento adaptado",
+            "Prueba de aceptación"
+          ],
+          "filas": [
+            [
+              "RF-01",
+              "Consultar ocho productos de alimentación y accesorios con categoría, precio y existencias.",
+              "Abrir el catálogo y comprobar ocho fichas y dos categorías con información legible."
+            ],
+            [
+              "RF-02",
+              "Agregar un producto disponible al carrito de la sesión.",
+              "Añadir dos productos diferentes y comprobar sus cantidades e importes en P01."
+            ],
+            [
+              "RF-03",
+              "Modificar las cantidades y recalcular el resumen.",
+              "Cambiar una cantidad entera válida y contrastar el nuevo subtotal y total en P02."
+            ],
+            [
+              "RF-04",
+              "Eliminar un producto del carrito.",
+              "Retirar un artículo y comprobar que desaparece y disminuye el total en P03."
+            ],
+            [
+              "RF-05",
+              "Rechazar cantidades inválidas y solicitudes superiores al stock.",
+              "Probar cero, valores negativos o fraccionarios y exceso de stock. P04 debe informar el error y evitar una compra inválida."
+            ],
+            [
+              "RF-06",
+              "Presentar subtotal y total en USD con reglas explícitas.",
+              "Comparar el resumen con la suma de cantidad por precio validado. Comprobar el importe de retiro o envío declarado."
+            ],
+            [
+              "RF-07",
+              "Confirmar un pedido con datos mínimos ficticios de contacto y pago SIMULADO.",
+              "P05 genera constancia con identificador. P06 bloquea el formulario cuando falta un dato obligatorio."
+            ],
+            [
+              "RF-08",
+              "Persistir el pedido y permitir su consulta mediante autorización por token secreto.",
+              "Abrir la constancia y contrastar detalle y total con MariaDB. Un token incorrecto debe impedir la consulta."
+            ]
+          ]
+        }
+      ],
+      "flujo": {
+        "titulo": "Recorrido del pedido simulado",
+        "nodos": [
+          {
+            "id": "inicio",
+            "texto": "Consultar catálogo"
+          },
+          {
+            "id": "seleccion",
+            "texto": "Seleccionar productos y cantidades"
+          },
+          {
+            "id": "carrito",
+            "texto": "Revisar carrito y resumen económico"
+          },
+          {
+            "id": "validar",
+            "texto": "Validar carrito, cantidades, precios y stock"
+          },
+          {
+            "id": "corregir",
+            "texto": "Informar error y corregir selección"
+          },
+          {
+            "id": "contacto",
+            "texto": "Completar datos ficticios de contacto"
+          },
+          {
+            "id": "simulacion",
+            "texto": "Revisar confirmación de pago SIMULADO"
+          },
+          {
+            "id": "confirmar",
+            "texto": "Confirmar con transacción e idempotencia"
+          },
+          {
+            "id": "registro",
+            "texto": "Guardar pedido y detalle, descontar stock una vez"
+          },
+          {
+            "id": "consulta",
+            "texto": "Mostrar constancia y consultar con token secreto"
+          }
+        ],
+        "recorrido_principal": [
+          "inicio",
+          "seleccion",
+          "carrito",
+          "validar",
+          "contacto",
+          "simulacion",
+          "confirmar",
+          "registro",
+          "consulta"
+        ],
+        "alternativas": [
+          {
+            "origen": "validar",
+            "condicion": "Carrito vacío o dato comercial inválido",
+            "destino": "corregir",
+            "retorno": "carrito"
+          },
+          {
+            "origen": "contacto",
+            "condicion": "Falta un campo obligatorio",
+            "destino": "contacto",
+            "efecto": "Mostrar validación y conservar los datos válidos."
+          },
+          {
+            "origen": "confirmar",
+            "condicion": "Stock insuficiente o fallo de persistencia",
+            "destino": "corregir",
+            "efecto": "Revertir la operación y evitar un descuento parcial de existencias."
+          },
+          {
+            "origen": "confirmar",
+            "condicion": "Solicitud repetida con la misma clave",
+            "destino": "consulta",
+            "efecto": "Recuperar el mismo pedido y evitar un segundo descuento."
+          }
+        ]
+      },
+      "parrafos_cierre": [
+        "Un carrito vacío bloquea el acceso a una confirmación efectiva. La validación de cantidades se repite al modificar el carrito y al procesar el pedido. Tras una confirmación válida, la constancia permite identificar el resultado y la repetición de la misma solicitud debe recuperar el registro existente."
+      ],
+      "fuentes": [
+        "LOCAL_CONSIGNA"
+      ]
+    },
+    {
+      "numero": 5,
+      "titulo": "5. Diseño técnico y modelo de datos",
+      "paginas_desarrollo": [
+        4
+      ],
+      "parrafos": [
+        "El navegador presenta las páginas de catálogo, carrito, confirmación y pedido mediante HTML, CSS y formularios. index.php dirige cada solicitud a la página correspondiente. app/commerce.php concentra la lógica comercial y app/commerce_views.php genera la interfaz. La conexión PDO de app/bootstrap.php permite consultar MariaDB con sentencias preparadas. La documentación de PDO sustenta la separación entre la instrucción SQL y sus parámetros, así como la delimitación de transacciones (The PHP Group, s. f.-a, s. f.-c).",
+        "El carrito reside en la sesión PHP como una relación entre identificador de producto y cantidad. Cada lectura obtiene del servidor el nombre, el precio y las existencias vigentes. Esta representación conserva la intención de compra y permite recalcular los importes con datos del catálogo. El detalle del pedido persiste la información aplicada a la operación para que su consulta mantenga trazabilidad. El cálculo monetario convierte los precios decimales a centavos enteros y vuelve a representar los resultados con dos decimales al persistirlos.",
+        "La migración sql/comercio.sql incorpora el esquema comercial y sus productos de demostración. tools/instalar_comercio.php permite ejecutarla por línea de comandos. La instalación debe ser repetible y conservar los registros existentes. Las páginas públicas se identifican mediante catalogo, carrito, confirmar y pedido en el parámetro page del punto de entrada."
+      ],
+      "tablas": [
+        {
+          "numero": 5,
+          "titulo": "Entidades y relaciones del módulo comercial",
+          "columnas": [
+            "Entidad o almacenamiento",
+            "Datos conceptuales",
+            "Relación o función"
+          ],
+          "filas": [
+            [
+              "categorias_comercio",
+              "Identificador y nombre de categoría",
+              "Una categoría agrupa varios productos."
+            ],
+            [
+              "productos_comercio",
+              "id_producto, id_categoria, sku, nombre, descripción, precio, stock y activo",
+              "Cada producto pertenece a una categoría y puede aparecer en varios detalles de pedido."
+            ],
+            [
+              "Sesión PHP del carrito",
+              "Identificador de producto y cantidad entera",
+              "Estructura temporal de la selección. Obtiene los precios vigentes desde el catálogo."
+            ],
+            [
+              "pedidos_comercio",
+              "id_pedido, código, token_consulta, clave_confirmacion, contacto ficticio, subtotal, total, estado, pago y creado_en",
+              "Cabecera persistente del pedido y referencia para su constancia."
+            ],
+            [
+              "detalle_pedido_comercio",
+              "id_detalle, id_pedido, id_producto, nombre aplicado, precio_unitario y cantidad. El subtotal de línea se calcula a partir de cantidad y precio.",
+              "Cada pedido contiene una o más líneas con los importes de la operación."
+            ]
+          ]
+        }
+      ],
+      "relaciones": [
+        "categorias_comercio 1 a N productos_comercio",
+        "pedidos_comercio 1 a N detalle_pedido_comercio",
+        "productos_comercio 1 a N detalle_pedido_comercio"
+      ],
+      "parrafos_cierre": [
+        "La confirmación reúne el control de idempotencia, la lectura y bloqueo de existencias, la validación final, la escritura del pedido y el descuento de stock dentro de una operación consistente. Las lecturas con bloqueo permiten coordinar solicitudes simultáneas sobre las mismas unidades. Si falla una condición, la transacción revierte sus cambios. La comprobación de este comportamiento requiere pruebas de repetición y concurrencia además del caso normal de compra (Oracle, s. f.)."
+      ],
+      "fuentes": [
+        "PHP_PDO_PREPARED",
+        "PHP_PDO_TRANSACTIONS",
+        "PHP_SESSION",
+        "MYSQL_LOCKING"
+      ],
+      "verificacion_documental": "Las tablas, atributos físicos y controles de persistencia corresponden al esquema comercial y app/commerce.php."
+    },
+    {
+      "numero": 6,
+      "titulo": "6. Evidencias de implementación",
+      "paginas_desarrollo": [
+        5,
+        6,
+        7
+      ],
+      "parrafos": [
+        "Las seis figuras corresponden al módulo ejecutado con datos ficticios. Documentan catálogo, incorporación al carrito, actualización, eliminación, validación y consulta de una constancia. Las capturas muestran los estados relevantes y mantienen ocultos el token secreto y las credenciales."
+      ],
+      "figuras": [
+        {
+          "numero": 1,
+          "archivo": "01_catalogo.jpg",
+          "titulo": "Catálogo con categorías, precios y disponibilidad",
+          "pagina_desarrollo": 5,
+          "requisitos": [
+            "RF-01"
+          ],
+          "explicacion": "El catálogo presenta ocho productos distribuidos en Alimentos y Accesorios, con precio y stock visibles.",
+          "observacion_real": "El catálogo presenta ocho productos distribuidos en Alimentos y Accesorios, con precio y stock visibles.",
+          "estado": "CAPTURA_REAL_INCLUIDA"
+        },
+        {
+          "numero": 2,
+          "archivo": "02_carrito.jpg",
+          "titulo": "Carrito con dos artículos agregados",
+          "pagina_desarrollo": 5,
+          "requisitos": [
+            "RF-02",
+            "RF-06"
+          ],
+          "prueba": "P01",
+          "explicacion": "El carrito contiene una unidad de alimento para perro adulto y una de collar ajustable. Su total es USD 25,75.",
+          "observacion_real": "El carrito contiene una unidad de alimento para perro adulto y una de collar ajustable. Su total es USD 25,75.",
+          "estado": "CAPTURA_REAL_INCLUIDA"
+        },
+        {
+          "numero": 3,
+          "archivo": "03_actualizacion.jpg",
+          "titulo": "Actualización de cantidad y resumen económico",
+          "pagina_desarrollo": 6,
+          "requisitos": [
+            "RF-03",
+            "RF-06"
+          ],
+          "prueba": "P02",
+          "explicacion": "El alimento se actualiza a tres unidades y se conserva el collar. El total recalculado es USD 62,75.",
+          "observacion_real": "El alimento se actualiza a tres unidades y se conserva el collar. El total recalculado es USD 62,75.",
+          "estado": "CAPTURA_REAL_INCLUIDA"
+        },
+        {
+          "numero": 4,
+          "archivo": "04_eliminacion.jpg",
+          "titulo": "Eliminación de un producto del carrito",
+          "pagina_desarrollo": 6,
+          "requisitos": [
+            "RF-04",
+            "RF-06"
+          ],
+          "prueba": "P03",
+          "explicacion": "El collar se elimina y permanecen tres unidades de alimento. El total resultante es USD 55,50.",
+          "observacion_real": "El collar se elimina y permanecen tres unidades de alimento. El total resultante es USD 55,50.",
+          "estado": "CAPTURA_REAL_INCLUIDA"
+        },
+        {
+          "numero": 5,
+          "archivo": "05_validacion.jpg",
+          "titulo": "Validación de una solicitud superior al stock",
+          "pagina_desarrollo": 7,
+          "requisitos": [
+            "RF-05"
+          ],
+          "prueba": "P04",
+          "explicacion": "La validación del campo bloquea una cantidad superior a la disponibilidad. P04 comprueba además el rechazo en el servidor y la conservación del stock y los pedidos.",
+          "observacion_real": "La validación del campo bloquea una cantidad superior a la disponibilidad. P04 comprueba además el rechazo en el servidor y la conservación del stock y los pedidos.",
+          "estado": "CAPTURA_REAL_INCLUIDA"
+        },
+        {
+          "numero": 6,
+          "archivo": "06_pedido.jpg",
+          "titulo": "Pedido confirmado y registro consultable",
+          "pagina_desarrollo": 7,
+          "requisitos": [
+            "RF-07",
+            "RF-08"
+          ],
+          "prueba": "P05",
+          "explicacion": "La constancia GH-261128-3AC39AD7EC muestra tres unidades de alimento por USD 55,50, estado Confirmado, pago SIMULADO y retiro en clínica sin cargos de envío.",
+          "observacion_real": "La constancia GH-261128-3AC39AD7EC muestra tres unidades de alimento por USD 55,50, estado Confirmado, pago SIMULADO y retiro en clínica sin cargos de envío.",
+          "estado": "CAPTURA_REAL_INCLUIDA"
+        }
+      ]
+    },
+    {
+      "numero": 7,
+      "titulo": "7. Matriz de pruebas funcionales",
+      "paginas_desarrollo": [
+        8
+      ],
+      "parrafos": [
+        "La batería funcional registró 13 comprobaciones con 13 resultados Cumple en un entorno local de PHP 8 y MariaDB con base temporal. pruebas/comercio.mjs contiene las solicitudes y aserciones y docs/unidad2/resultados_pruebas.json conserva sus resultados.",
+        "Las seis pruebas obligatorias se relacionan con las capturas y se complementan con controles de cantidades inválidas, idempotencia, consulta autorizada, concurrencia, compatibilidad clínica y migración. Los datos de contacto utilizados son ficticios."
+      ],
+      "pruebas": [
+        {
+          "id": "P01",
+          "nombre": "Agregar dos artículos diferentes",
+          "pasos": "Abrir el catálogo, elegir dos productos con stock y agregar una unidad de cada uno.",
+          "resultado_esperado": "Ambos productos aparecen en el carrito con cantidades e importes coherentes.",
+          "resultado_obtenido": "Se incorporaron los productos 1 y 5 con una unidad cada uno",
+          "estado": "Cumple",
+          "evidencia": [
+            "02_carrito.jpg",
+            "docs/unidad2/resultados_pruebas.json"
+          ],
+          "requisitos": [
+            "RF-01",
+            "RF-02",
+            "RF-06"
+          ],
+          "fuente_resultado": "docs/unidad2/resultados_pruebas.json"
+        },
+        {
+          "id": "P02",
+          "nombre": "Modificar la cantidad de un artículo",
+          "pasos": "Cambiar una cantidad del carrito a un entero positivo disponible y actualizar.",
+          "resultado_esperado": "La cantidad queda actualizada y se recalculan el subtotal de la línea y el total.",
+          "resultado_obtenido": "Tres unidades del producto 1 más una del producto 5. Total USD 62.75",
+          "estado": "Cumple",
+          "evidencia": [
+            "03_actualizacion.jpg",
+            "docs/unidad2/resultados_pruebas.json"
+          ],
+          "requisitos": [
+            "RF-03",
+            "RF-06"
+          ],
+          "fuente_resultado": "docs/unidad2/resultados_pruebas.json"
+        },
+        {
+          "id": "P03",
+          "nombre": "Eliminar un artículo",
+          "pasos": "Retirar uno de los productos del carrito que contiene dos artículos.",
+          "resultado_esperado": "El producto desaparece y el total disminuye por el importe de su línea.",
+          "resultado_obtenido": "El producto 5 se retiró. Total USD 55.50",
+          "estado": "Cumple",
+          "evidencia": [
+            "04_eliminacion.jpg",
+            "docs/unidad2/resultados_pruebas.json"
+          ],
+          "requisitos": [
+            "RF-04",
+            "RF-06"
+          ],
+          "fuente_resultado": "docs/unidad2/resultados_pruebas.json"
+        },
+        {
+          "id": "P04",
+          "nombre": "Solicitar una cantidad superior al stock",
+          "pasos": "Enviar una cantidad mayor que las existencias del producto y verificar el estado posterior.",
+          "resultado_esperado": "El sistema informa el error y bloquea la compra inválida sin descontar unidades ni confirmar una orden incorrecta.",
+          "resultado_obtenido": "Se rechazó la cantidad 25. Stock y pedidos conservaron sus valores",
+          "estado": "Cumple",
+          "evidencia": [
+            "05_validacion.jpg",
+            "docs/unidad2/resultados_pruebas.json"
+          ],
+          "requisitos": [
+            "RF-05"
+          ],
+          "fuente_resultado": "docs/unidad2/resultados_pruebas.json"
+        },
+        {
+          "id": "P05",
+          "nombre": "Confirmar un pedido válido",
+          "pasos": "Revisar el carrito, completar el contacto ficticio y confirmar el pedido con pago SIMULADO. Abrir la consulta del pedido.",
+          "resultado_esperado": "Se genera un identificador, se persisten cabecera y detalle y la constancia permite consultar el pedido autorizado.",
+          "resultado_obtenido": "Pedido persistente con tres unidades, importe calculado por servidor y consulta independiente",
+          "estado": "Cumple",
+          "evidencia": [
+            "06_pedido.jpg",
+            "docs/unidad2/resultados_pruebas.json"
+          ],
+          "requisitos": [
+            "RF-07",
+            "RF-08"
+          ],
+          "fuente_resultado": "docs/unidad2/resultados_pruebas.json"
+        },
+        {
+          "id": "P06",
+          "nombre": "Confirmar con un dato obligatorio ausente",
+          "pasos": "Omitir un campo obligatorio de contacto e intentar confirmar el carrito válido.",
+          "resultado_esperado": "Se informa el campo pendiente y se evita confirmar el pedido hasta corregirlo.",
+          "resultado_obtenido": "Nombre vacío rechazado y carrito conservado, sin crear otro pedido",
+          "estado": "Cumple",
+          "evidencia": [
+            "docs/unidad2/resultados_pruebas.json"
+          ],
+          "requisitos": [
+            "RF-07"
+          ],
+          "fuente_resultado": "docs/unidad2/resultados_pruebas.json"
+        }
+      ],
+      "controles_adicionales": [
+        {
+          "id": "RF01",
+          "prueba": "Catálogo de ocho productos y dos categorías",
+          "estado": "Cumple",
+          "resultado": "8 productos y 2 categorías consultables como visitante"
+        },
+        {
+          "id": "T07",
+          "prueba": "Reintento de confirmación sin duplicar pedido",
+          "estado": "Cumple",
+          "resultado": "El reintento recupera el pedido original y conserva el carrito nuevo"
+        },
+        {
+          "id": "T08",
+          "prueba": "Cantidades negativas cero decimales y malformadas",
+          "estado": "Cumple",
+          "resultado": "Se rechazaron seis cantidades inválidas en el servidor"
+        },
+        {
+          "id": "T09",
+          "prueba": "Protección CSRF y consulta no autorizada",
+          "estado": "Cumple",
+          "resultado": "CSRF bloqueado y pedidos ajenos ausentes sin enlace de consulta"
+        },
+        {
+          "id": "T10",
+          "prueba": "Dos compradores compiten por la última unidad",
+          "estado": "Cumple",
+          "resultado": "Un pedido confirmado y un rechazo controlado. Stock final 0"
+        },
+        {
+          "id": "T11",
+          "prueba": "Migración repetible sin reiniciar stock ni pedidos",
+          "estado": "Cumple",
+          "resultado": "Segunda ejecución mantiene ocho productos, pedidos y stock"
+        },
+        {
+          "id": "T12",
+          "prueba": "Configurar personal y conservar los módulos de la Unidad 1",
+          "estado": "Cumple",
+          "resultado": "Cuenta configurada por CLI y cinco módulos clínicos accesibles con su sesión"
+        }
+      ],
+      "fuentes": [
+        "LOCAL_CONSIGNA"
+      ],
+      "pruebas_instalador": {
+        "fuente": "docs/unidad2/resultados_despliegue.json",
+        "total": 4,
+        "correctas": 4,
+        "casos": [
+          {
+            "id": "D01",
+            "prueba": "Inicializar el sistema completo en una base vacía",
+            "estado": "Cumple",
+            "resultado": "Diez tablas. Clínica con 3 roles, 4 usuarios sin contraseña demo, 42 clientes, 68 mascotas, 130 citas y 74 historiales. Tienda con 8 productos y 2 categorías."
+          },
+          {
+            "id": "D02",
+            "prueba": "Repetir la instalación conservando datos clínicos, stock y pedidos",
+            "estado": "Cumple",
+            "resultado": "La segunda ejecución conservó íntegramente las seis tablas clínicas, el cliente modificado, el stock descontado y la cabecera y detalle del pedido ficticio."
+          },
+          {
+            "id": "D03",
+            "prueba": "Rechazar una instalación clínica parcial sin alterar sus datos",
+            "estado": "Cumple",
+            "resultado": "El CLI terminó con error controlado y conservó la única tabla roles, su definición y su registro. No creó tablas clínicas ni comerciales adicionales."
+          },
+          {
+            "id": "D04",
+            "prueba": "Ejecutar dos instaladores simultáneos respetando el bloqueo de MySQL",
+            "estado": "Cumple",
+            "resultado": "Los dos CLI esperaron al mismo GET_LOCK, terminaron con código 0 y dejaron una sola semilla íntegra, sin duplicar IDs, productos ni categorías."
+          }
+        ],
+        "limpieza": {
+          "bases_temporales_creadas": 3,
+          "bases_temporales_eliminadas": 3
+        }
+      },
+      "pruebas_publicacion": {
+        "estado": "VERIFICADO",
+        "archivo": "docs/unidad2/resultados_publicacion.json",
+        "fecha": "2026-11-28T18:18:55.646Z",
+        "entorno": "Sitio público HTTPS, pruebas HTTP con Node.js y datos ficticios",
+        "total": 10,
+        "correctas": 10,
+        "casos": [
+          "PUB01",
+          "PUB02",
+          "PUB03",
+          "PUB04",
+          "PUB05",
+          "PUB06",
+          "PUB07",
+          "PUB08",
+          "PUB09",
+          "PUB10"
+        ]
+      }
+    },
+    {
+      "numero": 8,
+      "titulo": "8. Riesgos y controles de la solución",
+      "paginas_desarrollo": [
+        9
+      ],
+      "parrafos": [
+        "La integridad del pedido depende de tratar la validación y la persistencia como parte del mismo proceso. El navegador facilita la interacción y el servidor decide qué artículos, cantidades e importes puede aceptar. Los controles siguientes se vinculan con riesgos concretos y tienen una comprobación prevista en la batería de pruebas.",
+        "El primer control central utiliza una clave de idempotencia asociada a la intención de compra. Cuando se repite una confirmación, la lógica debe recuperar el pedido ya registrado. La restricción de unicidad y la transacción coordinan esa decisión para impedir duplicados y un segundo descuento de existencias.",
+        "El segundo control central obtiene el precio y bloquea el stock en el servidor antes de confirmar. La operación verifica productos activos, cantidades válidas y unidades disponibles. El pedido, su detalle y la actualización del inventario deben confirmarse juntos. Una excepción revierte el conjunto y permite informar el error sin dejar una orden parcial."
+      ],
+      "tablas": [
+        {
+          "numero": 6,
+          "titulo": "Riesgos y controles verificables",
+          "columnas": [
+            "Riesgo",
+            "Consecuencia posible",
+            "Control de la solución",
+            "Verificación"
+          ],
+          "filas": [
+            [
+              "Repetición del envío de confirmación",
+              "Dos pedidos para una misma intención y doble descuento de stock",
+              "Clave de idempotencia y recuperación del pedido existente con unicidad persistente",
+              "T07"
+            ],
+            [
+              "Stock agotado o compra simultánea",
+              "Sobreventa o existencias negativas",
+              "Lecturas con bloqueo y comprobación transaccional antes de descontar unidades",
+              "P04 y T10"
+            ],
+            [
+              "Alteración de un precio en el navegador",
+              "Importe registrado diferente al precio autorizado",
+              "Consulta del catálogo en el servidor y recálculo de subtotales y total",
+              "P05"
+            ],
+            [
+              "Consulta de un pedido ajeno",
+              "Exposición del contacto y detalle del comprador",
+              "Token secreto de consulta y rechazo de autorizaciones incorrectas",
+              "T09"
+            ],
+            [
+              "Envío de formularios desde otro origen",
+              "Modificación del carrito o confirmación no solicitada",
+              "Token CSRF validado en operaciones de cambio y sesión protegida",
+              "T09"
+            ],
+            [
+              "Confusión de la constancia con un cobro real",
+              "Interpretación comercial errónea del ejercicio",
+              "Etiqueta de pago SIMULADO y uso de datos ficticios en todo el recorrido",
+              "P05 y figura 6"
+            ]
+          ]
+        }
+      ],
+      "parrafos_cierre": [
+        "Se aplica el principio de datos mínimos al solicitar el contacto necesario para identificar el pedido de prueba. El informe y las capturas deben omitir secretos de consulta y credenciales. La recomendación de OWASP para formularios con sesión es validar un token CSRF en el servidor y complementar esa comprobación con atributos adecuados de la cookie. La validación de entradas define tipos y rangos permitidos antes de procesar la compra (OWASP Foundation, s. f.-a, s. f.-b)."
+      ],
+      "fuentes": [
+        "PHP_PDO_TRANSACTIONS",
+        "MYSQL_LOCKING",
+        "OWASP_CSRF",
+        "OWASP_INPUT"
+      ]
+    },
+    {
+      "numero": 9,
+      "titulo": "9. Indicadores y relación con Business Intelligence",
+      "paginas_desarrollo": [
+        10
+      ],
+      "parrafos": [
+        "La persistencia de pedidos permite construir indicadores con una unidad de análisis definida. Cada pedido confirmado cuenta una vez, aunque contenga varias líneas. Los resultados deben delimitar un período y un estado para que un reintento de confirmación o una unión con el detalle no multiplique el conteo.",
+        "Se proponen dos indicadores que pueden calcularse a partir de la cabecera de pedidos. Su valor en este trabajo procede exclusivamente de operaciones de prueba. La interpretación gerencial describe para qué serviría el indicador si la organización habilitara un canal operativo con datos autorizados."
+      ],
+      "indicadores": [
+        {
+          "id": "KPI01",
+          "nombre": "Número de pedidos confirmados",
+          "definicion": "Cantidad de pedidos distintos cuyo estado es confirmado dentro del período seleccionado.",
+          "formula": "N = conteo de identificadores de pedido distintos confirmados en el período",
+          "unidad": "pedidos",
+          "datos_necesarios": [
+            "Identificador del pedido",
+            "Fecha de confirmación o creación conforme al criterio adoptado",
+            "Estado del pedido"
+          ],
+          "fuente": "pedidos_comercio",
+          "control_calidad": "Contar cabeceras únicas y documentar la fecha utilizada para el corte. Excluir los intentos rechazados o cancelados del universo confirmado.",
+          "uso_gerencial": "Dimensionar la demanda del canal y organizar la preparación de retiros por período.",
+          "periodo_prueba": "Conjunto aislado de pruebas del 28 de noviembre de 2026",
+          "valor_prueba": 2,
+          "fuente_calculo": "docs/unidad2/resultados_pruebas.json, objeto metricas",
+          "estado": "CALCULADO_CON_PEDIDOS_DE_PRUEBA"
+        },
+        {
+          "id": "KPI02",
+          "nombre": "Importe promedio por pedido confirmado",
+          "definicion": "Promedio del importe total registrado en los pedidos confirmados del mismo período.",
+          "formula": "Importe promedio = suma de totales de pedidos confirmados / N",
+          "unidad": "USD por pedido",
+          "datos_necesarios": [
+            "Identificador del pedido",
+            "Fecha del pedido",
+            "Estado",
+            "Total aplicado en USD"
+          ],
+          "fuente": "pedidos_comercio",
+          "control_calidad": "Utilizar el mismo universo de KPI01 y tratar N igual a cero como Sin pedidos confirmados para evitar división por cero.",
+          "uso_gerencial": "Analizar el tamaño de los pedidos y sustentar decisiones sobre surtido y combinaciones de productos.",
+          "periodo_prueba": "Conjunto aislado de pruebas del 28 de noviembre de 2026",
+          "valor_prueba": "30.63",
+          "fuente_calculo": "docs/unidad2/resultados_pruebas.json, objeto metricas",
+          "estado": "CALCULADO_CON_PEDIDOS_DE_PRUEBA",
+          "importe_total_simulado_usd": "61.25"
+        }
+      ],
+      "parrafos_cierre": [
+        "Para una integración posterior con Power BI, la cabecera de pedidos puede aportar fecha, estado e importe y el detalle puede aportar producto, categoría y cantidad. La relación de una cabecera con varias líneas exige conservar la granularidad de cada medida. Los datos de contacto deben excluirse de un conjunto de análisis cuando no sean necesarios para la decisión.",
+        "La comparación por fechas ayuda a estudiar la evolución del canal. La comparación por categoría requiere obtener el importe de las líneas, mientras que el número total de pedidos debe seguir contando identificadores únicos. Las fórmulas documentadas permiten reproducir el cálculo con una consulta de MariaDB o un modelo posterior de Business Intelligence."
+      ],
+      "fuentes": [
+        "LOCAL_CONSIGNA",
+        "LOCAL_MODELO_DATOS"
+      ]
+    },
+    {
+      "numero": 10,
+      "titulo": "10. Resultados, limitaciones y recomendaciones",
+      "paginas_desarrollo": [
+        11
+      ],
+      "resultado_general": "Trece comprobaciones funcionales locales, cuatro del instalador y diez del sitio público con resultado Cumple.",
+      "parrafos": [
+        "Las seis pruebas funcionales obligatorias cumplieron sus criterios de aceptación. La batería completa registró trece comprobaciones correctas sobre catálogo, carrito, validaciones, pedidos, idempotencia, consulta, concurrencia, compatibilidad clínica y migración. Cuatro comprobaciones adicionales del instalador verificaron inicialización, repetición, rechazo de una base parcial y coordinación de instaladores simultáneos. Los resultados corresponden a los ambientes locales registrados. Una batería adicional de diez comprobaciones HTTP del sitio público verificó catálogo, carrito, confirmación simulada, consulta persistente y protecciones de acceso.",
+        "El alcance académico incluye catálogo, carrito, resumen y pedido con pago SIMULADO y retiro en clínica. El ejercicio se ejecuta en XAMPP con datos ficticios. Su evaluación se limita al ambiente, las solicitudes y los casos documentados. La interpretación de los KPI debe mantener ese alcance y distinguir los pedidos de demostración de la actividad comercial de una organización. La versión de alcance mínimo utiliza una confirmación simulada y retiro. La propuesta previa de Semana 7 debe interpretarse como antecedente de diseño y contrastarse con las funciones presentes en esta entrega.",
+        "Para una siguiente versión se recomienda priorizar la operación de preparación y retiro, la política de disponibilidad y la conciliación del inventario. Una decisión comercial inicial consiste en mantener un catálogo acotado de alimentos y accesorios cuya preparación pueda controlar la clínica. La ampliación del surtido debería apoyarse en pedidos observados durante un piloto autorizado y en capacidad operativa verificada."
+      ],
+      "resumen_resultados": {
+        "funcionales": {
+          "total": 13,
+          "correctas": 13
+        },
+        "instalador": {
+          "total": 4,
+          "correctas": 4
+        },
+        "metricas": {
+          "pedidos": 2,
+          "importe_simulado_usd": "61.25",
+          "ticket_promedio_usd": "30.63"
+        },
+        "publicacion": {
+          "total": 10,
+          "correctas": 10,
+          "fuente": "docs/unidad2/resultados_publicacion.json",
+          "estado": "VERIFICADO"
+        }
+      }
+    },
+    {
+      "numero": 11,
+      "titulo": "11. Conclusiones individuales y contribuciones",
+      "paginas_desarrollo": [
+        11
+      ],
+      "estado_conclusion_grupal": "INCLUIDA_EN_EL_INFORME",
+      "contribuciones": [
+        {
+          "integrante": "Luna Peñafiel Romina",
+          "responsabilidad_asignada": "Análisis del modelo B2C y requerimientos",
+          "alcance_asignado": "Organización del modelo comercial, criterios RF-01 a RF-08 y recorrido de compra",
+          "componentes_entregados": [
+            "Secciones 3 y 4 del informe"
+          ],
+          "evidencia_del_proyecto": [
+            "Matriz de requerimientos RF-01 a RF-08",
+            "Diagrama de compra"
+          ],
+          "conclusion_del_area": "Los criterios de aceptación permiten justificar y comprobar el alcance B2C.",
+          "tipo_registro": "RESPONSABILIDAD_ASIGNADA_PARA_LA_ENTREGA"
+        },
+        {
+          "integrante": "Pérez Abad Evelyn",
+          "responsabilidad_asignada": "Interfaz de catálogo y carrito",
+          "alcance_asignado": "Organización de las pantallas del catálogo, carrito, mensajes y presentación",
+          "componentes_entregados": [
+            "app/commerce_views.php",
+            "assets/commerce.css"
+          ],
+          "evidencia_del_proyecto": [
+            "Capturas 01 a 04 del catálogo y carrito"
+          ],
+          "conclusion_del_area": "El carrito necesita precios, cantidades y mensajes comprensibles para apoyar la revisión del comprador.",
+          "tipo_registro": "RESPONSABILIDAD_ASIGNADA_PARA_LA_ENTREGA"
+        },
+        {
+          "integrante": "Saa Chichande Solange",
+          "responsabilidad_asignada": "Pruebas funcionales y evidencias",
+          "alcance_asignado": "Organización de los casos funcionales, matriz de resultados y capturas",
+          "componentes_entregados": [
+            "pruebas/comercio.mjs",
+            "docs/unidad2/resultados_pruebas.json",
+            "Capturas 01 a 06"
+          ],
+          "evidencia_del_proyecto": [
+            "Resultados P01 a P06",
+            "Matriz de pruebas del informe"
+          ],
+          "conclusion_del_area": "La evidencia debe relacionar la operación observada con sus efectos en los datos.",
+          "tipo_registro": "RESPONSABILIDAD_ASIGNADA_PARA_LA_ENTREGA"
+        },
+        {
+          "integrante": "Sanaguaray Gusqui Jorge",
+          "responsabilidad_asignada": "Lógica comercial, migración e integridad concurrente",
+          "alcance_asignado": "Organización de la persistencia, instalación, idempotencia y control transaccional del inventario",
+          "componentes_entregados": [
+            "app/commerce.php",
+            "sql/comercio.sql",
+            "tools/instalar_comercio.php"
+          ],
+          "evidencia_del_proyecto": [
+            "Controles T07, T10 y T11",
+            "Modelo relacional comercial"
+          ],
+          "conclusion_del_area": "Transacciones e idempotencia permiten coordinar confirmaciones y existencias.",
+          "tipo_registro": "RESPONSABILIDAD_ASIGNADA_PARA_LA_ENTREGA"
+        },
+        {
+          "integrante": "Solís Calderón Dayanna",
+          "responsabilidad_asignada": "Informe, indicadores y preparación de la exposición",
+          "alcance_asignado": "Organización del documento técnico, indicadores y guion de demostración",
+          "componentes_entregados": [
+            "Secciones 9 a 12 del informe",
+            "docs/unidad2/GUIA_EXPOSICION.md"
+          ],
+          "evidencia_del_proyecto": [
+            "KPI de pedidos e importe promedio",
+            "Guion de cinco minutos"
+          ],
+          "conclusion_del_area": "Los indicadores requieren un universo y un período definidos para su interpretación.",
+          "tipo_registro": "RESPONSABILIDAD_ASIGNADA_PARA_LA_ENTREGA"
+        }
+      ],
+      "titulo_tabla_contribuciones": "Responsabilidades del equipo y evidencias del proyecto",
+      "nota_distribucion": "La distribución de responsabilidades se definió para organizar la entrega. El desarrollo, las pruebas y el informe se prepararon con asistencia de Codex.",
+      "conclusion_grupal": "La continuidad del caso permite relacionar el proceso veterinario con un canal B2C de productos para mascotas. El diseño del pedido exige coordinar catálogo, carrito, importes y persistencia. Las pruebas registradas permiten comprobar los controles de duplicados, inventario y consulta autorizada en el ambiente de demostración."
+    },
+    {
+      "numero": 12,
+      "titulo": "12. Bibliografía y declaración de herramientas utilizadas",
+      "excluida_conteo_paginas_desarrollo": true,
+      "referencias": [
+        {
+          "id": "LOCAL_CONSIGNA",
+          "apa7": "Universidad Agraria del Ecuador. (2026). Tarea autónoma integradora Unidad 2. Diseño e implementación de un carrito de compras para el sistema desarrollado en la Unidad 1 [Guía y plantilla de proyecto].",
+          "archivo": "Tarea_Unidad2_S6_S7_S8.pdf",
+          "estado": "LEIDA",
+          "uso": "Requisitos, estructura, pruebas mínimas, extensión y entrega.",
+          "disponibilidad": "Guía de la asignatura proporcionada al equipo."
+        },
+        {
+          "id": "LOCAL_AVANCE",
+          "apa7": "Luna Peñafiel, R., Pérez Abad, E., Saa Chichande, S., Sanaguaray Gusqui, J., & Solís Calderón, D. (2026). Comercio electrónico de Garras y Huellas. Avance del proyecto integrador de Semana 7 [Documento académico del Grupo 6, paralelo 6SB].",
+          "archivo": "output/pdf/SIA_S7_6SB_Grupo06_AvanceProyecto_Final.pdf",
+          "estado": "LEIDA",
+          "uso": "Identificación del equipo, continuidad del caso y alcance propuesto."
+        },
+        {
+          "id": "LOCAL_README",
+          "apa7": "Clínica Veterinaria Garras y Huellas - sistema web reconstruido. (s. f.). [Documentación del proyecto].",
+          "archivo": "README.md",
+          "estado": "LEIDA",
+          "uso": "Arquitectura base, roles y carácter ficticio de los datos."
+        },
+        {
+          "id": "LOCAL_MODELO_DATOS",
+          "apa7": "Esquema relacional de Garras y Huellas. (s. f.). [Documentación del proyecto].",
+          "archivo": "docs/MODELO_DATOS.md",
+          "estado": "LEIDA",
+          "uso": "Continuidad del modelo relacional y criterios de granularidad para BI."
+        },
+        {
+          "id": "PHP_PDO_PREPARED",
+          "apa7": "The PHP Group. (s. f.-a). Prepared statements and stored procedures. PHP Manual.",
+          "url": "https://www.php.net/manual/en/pdo.prepared-statements.php",
+          "estado": "VERIFICADA_EN_LA_PREPARACION_DEL_INFORME",
+          "uso": "Sentencias preparadas y parámetros PDO.",
+          "fecha_consulta": "2026-11-28"
+        },
+        {
+          "id": "PHP_PDO_TRANSACTIONS",
+          "apa7": "The PHP Group. (s. f.-c). Transactions and auto-commit. PHP Manual.",
+          "url": "https://www.php.net/manual/en/pdo.transactions.php",
+          "estado": "VERIFICADA_EN_LA_PREPARACION_DEL_INFORME",
+          "uso": "Inicio, confirmación y reversión de transacciones.",
+          "fecha_consulta": "2026-11-28"
+        },
+        {
+          "id": "PHP_SESSION",
+          "apa7": "The PHP Group. (s. f.-b). Sessions. PHP Manual.",
+          "url": "https://www.php.net/manual/en/book.session.php",
+          "estado": "VERIFICADA_EN_LA_PREPARACION_DEL_INFORME",
+          "uso": "Persistencia del carrito en la sesión PHP.",
+          "fecha_consulta": "2026-11-28"
+        },
+        {
+          "id": "MYSQL_LOCKING",
+          "apa7": "Oracle. (s. f.). Locking reads. MySQL 8.4 Reference Manual.",
+          "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html",
+          "estado": "VERIFICADA_EN_LA_PREPARACION_DEL_INFORME",
+          "uso": "Lecturas con bloqueo y coordinación del inventario. La prueba efectiva se realiza sobre MariaDB de XAMPP.",
+          "fecha_consulta": "2026-11-28"
+        },
+        {
+          "id": "OWASP_CSRF",
+          "apa7": "OWASP Foundation. (s. f.-a). Cross-Site Request Forgery Prevention Cheat Sheet. OWASP Cheat Sheet Series.",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+          "estado": "VERIFICADA_EN_LA_PREPARACION_DEL_INFORME",
+          "uso": "Verificación de tokens CSRF en operaciones con sesión.",
+          "fecha_consulta": "2026-11-28"
+        },
+        {
+          "id": "OWASP_INPUT",
+          "apa7": "OWASP Foundation. (s. f.-b). Input Validation Cheat Sheet. OWASP Cheat Sheet Series.",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+          "estado": "VERIFICADA_EN_LA_PREPARACION_DEL_INFORME",
+          "uso": "Validación de datos de contacto, cantidades y rangos comerciales.",
+          "fecha_consulta": "2026-11-28"
+        }
+      ],
+      "herramientas": [
+        {
+          "nombre": "PHP 8 y PDO",
+          "finalidad": "Procesamiento del módulo comercial y acceso a la base de datos.",
+          "version_exacta": "PHP 8.2.12 en el entorno local de pruebas"
+        },
+        {
+          "nombre": "MariaDB y XAMPP",
+          "finalidad": "Persistencia de productos y pedidos y ejecución local con Apache.",
+          "version_exacta": "MariaDB 10.4.32 y Apache 2.4.58 en XAMPP local"
+        },
+        {
+          "nombre": "HTML, CSS y formularios",
+          "finalidad": "Presentación e interacción del módulo comercial mediante formularios. El JavaScript del sistema clínico se conserva para su navegación interna.",
+          "bibliotecas_externas": "El módulo comercial utiliza HTML, CSS, fuentes e ilustraciones propias incluidas en los archivos entregados."
+        },
+        {
+          "nombre": "Codex de OpenAI",
+          "tipo": "Herramienta de IA generativa",
+          "finalidad": "Asistencia en análisis de la consigna, desarrollo y revisión de código, elaboración de pruebas y redacción del informe.",
+          "revision_humana": "El equipo asume la revisión académica, la comprobación de los resultados y la validación final de la entrega.",
+          "contribucion_concreta_del_equipo": "La distribución por áreas organiza las responsabilidades de la entrega y sus componentes según la sección 11."
+        },
+        {
+          "nombre": "Node.js",
+          "version_exacta": "24.20.0 en el entorno local de pruebas",
+          "finalidad": "Ejecución de la batería automatizada escrita en JavaScript."
+        }
+      ],
+      "estado_declaracion_ia": "ASISTENCIA_DECLARADA_EN_EL_INFORME",
+      "declaracion_ia": "Se utilizó Codex de OpenAI como herramienta de asistencia para analizar los requisitos, preparar y revisar código, apoyar las pruebas y redactar el informe. La distribución de responsabilidades del equipo se definió para organizar la entrega. Los estudiantes asumen la revisión académica, la comprobación de los resultados y la responsabilidad final del proyecto."
+    }
+  ],
+  "revision_academica": {
+    "estado": "POR_REALIZAR_POR_EL_EQUIPO",
+    "alcance": "Revisión académica, comprobación de contribuciones y aprobación final de la entrega."
+  },
+  "resumen_verificacion": {
+    "funcionales": {
+      "archivo": "docs/unidad2/resultados_pruebas.json",
+      "fecha": "2026-11-28T18:10:38.134Z",
+      "total": 13,
+      "correctas": 13
+    },
+    "instalador": {
+      "archivo": "docs/unidad2/resultados_despliegue.json",
+      "fecha": "2026-11-28T18:10:39.960Z",
+      "total": 4,
+      "correctas": 4,
+      "entorno": "Instalador CLI PHP y MySQL/MariaDB, bases temporales aisladas"
+    },
+    "maquetacion": {
+      "paginas_totales": 13,
+      "paginas_desarrollo": 11,
+      "portada": 1,
+      "bibliografia": 1,
+      "estado": "REVISION_VISUAL_COMPLETADA"
+    },
+    "publicacion": {
+      "estado": "VERIFICADO",
+      "archivo": "docs/unidad2/resultados_publicacion.json",
+      "fecha": "2026-11-28T18:18:55.646Z",
+      "entorno": "Sitio público HTTPS, pruebas HTTP con Node.js y datos ficticios",
+      "total": 10,
+      "correctas": 10,
+      "casos": [
+        "PUB01",
+        "PUB02",
+        "PUB03",
+        "PUB04",
+        "PUB05",
+        "PUB06",
+        "PUB07",
+        "PUB08",
+        "PUB09",
+        "PUB10"
+      ]
+    }
+  },
+  "anexos": [
+    {
+      "titulo": "Registro de ejecución de pruebas funcionales",
+      "archivo": "docs/unidad2/resultados_pruebas.json",
+      "estado": "INCLUIDO"
+    },
+    {
+      "titulo": "Registro de comprobaciones del instalador",
+      "archivo": "docs/unidad2/resultados_despliegue.json",
+      "estado": "INCLUIDO"
+    },
+    {
+      "titulo": "Código y pasos de ejecución",
+      "archivo": "README_UNIDAD2.md",
+      "estado": "INCLUIDO"
+    },
+    {
+      "titulo": "Guía de exposición",
+      "archivo": "docs/unidad2/GUIA_EXPOSICION.md",
+      "estado": "INCLUIDO"
+    },
+    {
+      "titulo": "Capturas originales del flujo",
+      "archivos": [
+        "docs/unidad2/evidencias/01_catalogo.jpg",
+        "docs/unidad2/evidencias/02_carrito.jpg",
+        "docs/unidad2/evidencias/03_actualizacion.jpg",
+        "docs/unidad2/evidencias/04_eliminacion.jpg",
+        "docs/unidad2/evidencias/05_validacion.jpg",
+        "docs/unidad2/evidencias/06_pedido.jpg"
+      ],
+      "estado": "INCLUIDO"
+    },
+    {
+      "titulo": "Registro de comprobaciones del sitio público",
+      "archivo": "docs/unidad2/resultados_publicacion.json",
+      "estado": "VERIFICADO",
+      "fecha_verificacion": "2026-11-28",
+      "total": 10,
+      "correctas": 10
+    }
+  ]
+}

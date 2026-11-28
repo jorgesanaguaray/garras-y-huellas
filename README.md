@@ -4,7 +4,7 @@
 
 La Unidad 2 incorpora una tienda pública con catálogo, carrito y pedidos simulados. Consulta [README_UNIDAD2.md](README_UNIDAD2.md) para instalar las tablas comerciales, ejecutar las pruebas y preparar la entrega. La raíz del sitio abre la tienda y el enlace Personal conduce a los módulos clínicos.
 
-El código se publica en [GitHub del proyecto](https://github.com/jorgesanaguaray/garras-y-huellas). La configuración de despliegue PHP y MySQL está documentada en [deploy/README.md](deploy/README.md).
+La [tienda pública](https://garras-y-huellas-production.up.railway.app/) funciona en Railway con PHP y MySQL. El código está en [GitHub del proyecto](https://github.com/jorgesanaguaray/garras-y-huellas). La configuración de despliegue está documentada en [deploy/README.md](deploy/README.md).
 
 Este proyecto es **una reconstrucción nueva** basada en la documentación del sistema anterior; no se recuperó el código fuente ni la base de datos originales. La documentación describe una clínica interna llamada **Garras y Huellas** (Quito, Ecuador) con gestión de **clientes, mascotas, citas, historial clínico, usuarios y roles**, en **HTML/CSS/JavaScript + PHP 8 + MySQL 8 + PDO**, arquitectura MVC.
 

@@ -2,6 +2,8 @@
 
 Duración total prevista de cinco minutos. El equipo distribuye la intervención según las responsabilidades asignadas. Abrir el catálogo publicado antes de empezar, ensayar el recorrido y utilizar exclusivamente contacto ficticio.
 
+[Tienda pública](https://garras-y-huellas-production.up.railway.app/) · [Código en GitHub](https://github.com/jorgesanaguaray/garras-y-huellas)
+
 | Tiempo | Integrante | Acción y explicación |
 |---|---|---|
 | 0 a 40 segundos | Romina Luna | Presentar la clínica y la continuidad de la Unidad 1. Justificar B2C por la venta directa de alimentos y accesorios al propietario de la mascota. |

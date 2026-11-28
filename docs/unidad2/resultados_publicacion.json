@@ -1,0 +1,69 @@
+{
+  "fecha": "2026-11-28T18:18:55.646Z",
+  "entorno": "Sitio público HTTPS, pruebas HTTP con Node.js y datos ficticios",
+  "sitio": "https://garras-y-huellas-production.up.railway.app/",
+  "total": 10,
+  "correctas": 10,
+  "pruebas": [
+    {
+      "id": "PUB01",
+      "prueba": "Consultar catálogo HTTPS de ocho productos y dos categorías",
+      "estado": "Cumple",
+      "resultado": "Catálogo accesible mediante HTTPS con ocho productos, dos categorías y aviso de pago simulado."
+    },
+    {
+      "id": "PUB02",
+      "prueba": "Proteger la cookie de sesión del alojamiento público",
+      "estado": "Cumple",
+      "resultado": "Cookie de sesión con Secure, HttpOnly y SameSite=Lax."
+    },
+    {
+      "id": "PUB03",
+      "prueba": "Agregar un comedero al carrito público",
+      "estado": "Cumple",
+      "resultado": "Un comedero agregado. Total USD 8.50."
+    },
+    {
+      "id": "PUB04",
+      "prueba": "Actualizar la cantidad del comedero y recalcular",
+      "estado": "Cumple",
+      "resultado": "Dos comederos en el carrito. Total USD 17.00."
+    },
+    {
+      "id": "PUB05",
+      "prueba": "Eliminar el comedero y recuperar el carrito vacío",
+      "estado": "Cumple",
+      "resultado": "Artículo retirado y estado vacío visible."
+    },
+    {
+      "id": "PUB06",
+      "prueba": "Confirmar un único pedido simulado desde el alojamiento",
+      "estado": "Cumple",
+      "resultado": "Se registró un pedido simulado de una pelota, por USD 5.75. Identificador privado omitido."
+    },
+    {
+      "id": "PUB07",
+      "prueba": "Consultar el pedido persistido desde una nueva sesión",
+      "estado": "Cumple",
+      "resultado": "La consulta independiente recuperó el pedido y su importe. La lista de una sesión ajena no expuso el contacto."
+    },
+    {
+      "id": "PUB08",
+      "prueba": "Rechazar un enlace de pedido incorrecto sin revelar datos",
+      "estado": "Cumple",
+      "resultado": "Enlace incorrecto rechazado con 404, sin datos de contacto ni constancia."
+    },
+    {
+      "id": "PUB09",
+      "prueba": "Bloquear una operación de carrito sin token CSRF",
+      "estado": "Cumple",
+      "resultado": "Solicitud sin CSRF bloqueada con 403 y carrito sin cambios."
+    },
+    {
+      "id": "PUB10",
+      "prueba": "Bloquear SQL, metadatos Git y herramientas de configuración",
+      "estado": "Cumple",
+      "resultado": "Directorio SQL, configuración Git y herramienta CLI protegidos. Estados HTTP 403, 404, 404."
+    }
+  ]
+}

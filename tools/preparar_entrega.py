@@ -50,7 +50,11 @@ def add_directory(files, directory):
         if any(part in IGNORED_DIRECTORIES for part in relative.parts):
             continue
         if source.is_file() and source.name != "contenido_informe.json":
-            if source.name == ".env" or source.suffix.lower() in {".log", ".tmp", ".bak", ".pyc"}:
+            if (
+                source.name == ".env"
+                or source.name.startswith(".env.")
+                or source.suffix.lower() in {".log", ".tmp", ".bak", ".pyc"}
+            ):
                 continue
             add_file(files, relative)
 
@@ -73,16 +77,19 @@ def prepare_delivery():
     files = {}
     for name in (
         "index.php", ".htaccess", "config.php", "sql/.htaccess",
-        "tools/instalar_comercio.php", "tools/crear_usuario.php", "pruebas/comercio.mjs",
+        "Dockerfile", "railway.json", ".dockerignore",
+        "tools/instalar_comercio.php", "tools/instalar_sistema.php", "tools/crear_usuario.php",
+        "pruebas/comercio.mjs", "pruebas/despliegue.mjs", "pruebas/publicacion.mjs",
     ):
         add_file(files, name)
     # Las carpetas de código se recorren con una lista de exclusiones explícita.
-    for directory in ("app", "assets", "sql"):
+    for directory in ("app", "assets", "sql", "deploy"):
         if directory == "sql":
             files.pop("sql/.htaccess")
         add_directory(files, directory)
     add_file(files, "README_UNIDAD2.md", "README.md")
     add_file(files, "docs/unidad2/GUIA_EXPOSICION.md")
+    add_file(files, "docs/unidad2/PUBLICACION.md")
 
     evidence = ROOT / "docs" / "unidad2" / "evidencias"
     if evidence.is_dir():

@@ -12,6 +12,10 @@ La verificación de la Unidad 2 utiliza PHP 8.2, PDO MySQL y MariaDB de XAMPP. L
 
 Las tres bases temporales de la batería de despliegue se eliminaron. La migración comercial conserva precios y existencias al ejecutarse nuevamente.
 
+## Publicación en Railway
+
+El sitio público superó diez comprobaciones HTTP adicionales, registradas en `docs/unidad2/resultados_publicacion.json`. Se verificaron HTTPS, las protecciones de la cookie, carrito y recálculo, un pedido simulado persistido en MySQL, consulta independiente mediante su enlace privado, rechazo de identificadores incorrectos, CSRF y bloqueo de rutas internas. La API anónima de GitHub confirmó que el repositorio de `jorgesanaguaray` es público. Los enlaces están en `docs/unidad2/PUBLICACION.md`.
+
 ## Interfaz y documento
 
 Se recorrió la tienda en navegador, se verificaron los importes USD 25.75, USD 62.75 y USD 55.50 y se consultó el pedido registrado. La validación de una cantidad superior a las existencias mostró un mensaje claro. La vista móvil de 375 píxeles no mostró desbordamiento horizontal.

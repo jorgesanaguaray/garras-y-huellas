@@ -310,7 +310,7 @@ def cover(report, content):
     report.paragraph("", size=9)
     report.paragraph("Noviembre y diciembre de 2026", centered=True)
     report.paragraph("Entrega prevista el 2 de diciembre de 2026", centered=True)
-    report.paragraph("Ejecución local mediante XAMPP y código incluido en la entrega", size=10, centered=True)
+    report.paragraph("PHP y MySQL en Railway; ejecución local compatible con XAMPP", size=10, centered=True)
     publication = data.get("publicacion", {})
     verified_links = []
     for key, label in (("repositorio", "Repositorio público"), ("demo", "Sitio web público")):
@@ -319,9 +319,27 @@ def cover(report, content):
             url = item.get("url")
             if not isinstance(url, str) or not url.startswith("https://"):
                 raise ValueError("El enlace verificado de publicación debe ser una URL HTTPS.")
-            verified_links.append(label + "  " + url)
-    for text in verified_links:
-        report.paragraph(text, size=9, centered=True)
+            verified_links.append((label, url))
+    for label, url in verified_links:
+        paragraph = report.paragraph(label + "  ", size=9, centered=True)
+        link = OxmlElement("w:hyperlink")
+        link.set(qn("r:id"), paragraph.part.relate_to(
+            url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+            is_external=True,
+        ))
+        run = OxmlElement("w:r")
+        properties = OxmlElement("w:rPr")
+        for tag, value in (("color", DARK_BLUE), ("sz", "18"), ("u", "single")):
+            element = OxmlElement("w:" + tag)
+            element.set(qn("w:val"), value)
+            properties.append(element)
+        run.append(properties)
+        text = OxmlElement("w:t")
+        text.text = url
+        run.append(text)
+        link.append(run)
+        paragraph._p.append(link)
+        report.text.append(url)
     if not verified_links:
         report.paragraph("Publicación en preparación", size=9, centered=True)
 
@@ -481,7 +499,7 @@ def build():
         f"La ejecución registró {required_passed} de seis pruebas funcionales obligatorias con estado Cumple. "
         "El catálogo, las operaciones del carrito, el control de stock, la confirmación y la consulta se contrastaron "
         "con respuestas del servidor y registros de MariaDB. Los resultados adicionales documentan reintentos, "
-        "cantidades inválidas, protección CSRF, competencia por la última unidad y migración repetible."
+        "CSRF, competencia por la última unidad y migración repetible. La publicación superó diez pruebas HTTP en Railway."
     )
     failures = [case for case in tests.values() if case["estado"] != "Cumple"]
     if failures:
@@ -489,7 +507,7 @@ def build():
             case["id"] + " " + case["resultado"] for case in failures
         ))
     report.paragraph(
-        "El alcance académico utiliza pago SIMULADO, datos ficticios, XAMPP y retiro en clínica. "
+        "El alcance académico utiliza pago SIMULADO, datos ficticios, Railway y XAMPP y retiro en clínica. "
         "La evaluación corresponde a los casos y al ambiente documentados. Para una siguiente versión se recomienda "
         "definir preparación y retiro, disponibilidad operativa y conciliación del inventario. La decisión comercial "
         "propuesta es mantener un surtido acotado y evaluar su ampliación con pedidos de un piloto autorizado."

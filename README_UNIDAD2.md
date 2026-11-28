@@ -2,6 +2,8 @@
 
 Proyecto académico de Sistemas de Información Avanzada, Unidad 2, grupo 6 de 6SB. La tienda amplía el sistema veterinario de la Unidad 1 con ocho productos ficticios en las categorías Alimentos y Accesorios, carrito y pedidos persistentes. El pago aparece como SIMULADO en la confirmación y en el pedido.
 
+[Abrir la tienda pública](https://garras-y-huellas-production.up.railway.app/) · [Repositorio en GitHub](https://github.com/jorgesanaguaray/garras-y-huellas)
+
 ## Ejecutar en XAMPP
 
 Se requiere Apache, PHP 8.2 o superior con PDO MySQL y MySQL o MariaDB con InnoDB. El módulo utiliza PHP, HTML y CSS locales. No requiere descargar paquetes de JavaScript.
@@ -46,9 +48,12 @@ La batería usa Node.js 20 o superior y los ejecutables PHP y MySQL de XAMPP. Cr
 
 ```powershell
 node pruebas\comercio.mjs
+node pruebas\despliegue.mjs
 ```
 
 Se pueden establecer `VET_PHP_BIN` y `VET_MYSQL_BIN` para otras ubicaciones. Los resultados se escriben en `docs/unidad2/resultados_pruebas.json`. P01 a P06 corresponden a las pruebas de la consigna. Las comprobaciones adicionales cubren reintentos, cantidades malformadas, CSRF, privacidad, concurrencia y repetición de la migración.
+
+La publicación en Railway se comprobó con diez pruebas HTTP adicionales, registradas en `docs/unidad2/resultados_publicacion.json`. El script `pruebas/publicacion.mjs` requiere `VET_PUBLIC_URL` explícito y registra un pedido simulado por ejecución. Ejecutarlo nuevamente modifica el stock del catálogo de demostración.
 
 ## Estructura
 
@@ -68,7 +73,7 @@ Se pueden establecer `VET_PHP_BIN` y `VET_MYSQL_BIN` para otras ubicaciones. Los
 
 El servidor obtiene los precios desde la base y calcula en centavos enteros. Al confirmar, bloquea los productos en un orden estable, comprueba existencias, registra la cabecera y el detalle y descuenta stock en una transacción. La clave única de confirmación evita duplicar el pedido ante un reintento. Los formularios usan un token CSRF. Las consultas emplean parámetros preparados.
 
-Los pedidos son simulados, no acreditan pagos bancarios y utilizan información ficticia. La disponibilidad se vuelve a comprobar al confirmar. El carrito no reserva stock. El módulo no envía correos ni procesa tarjetas. La aplicación se entrega para demostración académica local.
+Los pedidos son simulados, no acreditan pagos bancarios y utilizan información ficticia. La disponibilidad se vuelve a comprobar al confirmar. El carrito no reserva stock. El módulo no envía correos ni procesa tarjetas. La aplicación permite una demostración académica pública y también se puede ejecutar localmente.
 
 ## Documentación y entrega
 
