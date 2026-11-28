@@ -1,0 +1,5 @@
+<FilesMatch "(?i)^generar_datos[.]py$">
+    Require all denied
+</FilesMatch>
+
+RedirectMatch 404 /(?:\.git|\.env)(?:/|$)

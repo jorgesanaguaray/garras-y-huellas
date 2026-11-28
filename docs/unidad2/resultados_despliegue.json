@@ -1,0 +1,36 @@
+{
+  "fecha": "2026-11-28T18:10:39.960Z",
+  "entorno": "Instalador CLI PHP y MySQL/MariaDB, bases temporales aisladas",
+  "total": 4,
+  "correctas": 4,
+  "pruebas": [
+    {
+      "id": "D01",
+      "prueba": "Inicializar el sistema completo en una base vacía",
+      "estado": "Cumple",
+      "resultado": "Diez tablas. Clínica con 3 roles, 4 usuarios sin contraseña demo, 42 clientes, 68 mascotas, 130 citas y 74 historiales. Tienda con 8 productos y 2 categorías."
+    },
+    {
+      "id": "D02",
+      "prueba": "Repetir la instalación conservando datos clínicos, stock y pedidos",
+      "estado": "Cumple",
+      "resultado": "La segunda ejecución conservó íntegramente las seis tablas clínicas, el cliente modificado, el stock descontado y la cabecera y detalle del pedido ficticio."
+    },
+    {
+      "id": "D03",
+      "prueba": "Rechazar una instalación clínica parcial sin alterar sus datos",
+      "estado": "Cumple",
+      "resultado": "El CLI terminó con error controlado y conservó la única tabla roles, su definición y su registro. No creó tablas clínicas ni comerciales adicionales."
+    },
+    {
+      "id": "D04",
+      "prueba": "Ejecutar dos instaladores simultáneos respetando el bloqueo de MySQL",
+      "estado": "Cumple",
+      "resultado": "Los dos CLI esperaron al mismo GET_LOCK, terminaron con código 0 y dejaron una sola semilla íntegra, sin duplicar IDs, productos ni categorías."
+    }
+  ],
+  "limpieza": {
+    "bases_temporales_creadas": 3,
+    "bases_temporales_eliminadas": 3
+  }
+}

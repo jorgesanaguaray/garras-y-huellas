@@ -1,0 +1,5 @@
+DATOS SIMULADOS PARA FINES ACADÉMICOS.
+Estos registros fueron generados programáticamente y NO proceden de pacientes o propietarios reales.
+Clientes: 42; Mascotas: 68; Citas: 130; Historiales: 74.
+Se excluyeron datos identificables y el contenido clínico (diagnóstico y tratamiento).
+No presentar resultados como resultados históricos reales de la clínica.

@@ -1,0 +1,91 @@
+{
+  "fecha": "2026-11-28T18:10:38.134Z",
+  "entorno": "PHP 8 y MariaDB local, base temporal",
+  "total": 13,
+  "correctas": 13,
+  "pruebas": [
+    {
+      "id": "RF01",
+      "prueba": "Catálogo de ocho productos y dos categorías",
+      "estado": "Cumple",
+      "resultado": "8 productos y 2 categorías consultables como visitante"
+    },
+    {
+      "id": "P01",
+      "prueba": "Agregar dos artículos diferentes",
+      "estado": "Cumple",
+      "resultado": "Se incorporaron los productos 1 y 5 con una unidad cada uno"
+    },
+    {
+      "id": "P02",
+      "prueba": "Modificar cantidad y recalcular",
+      "estado": "Cumple",
+      "resultado": "Tres unidades del producto 1 más una del producto 5. Total USD 62.75"
+    },
+    {
+      "id": "P03",
+      "prueba": "Eliminar artículo y disminuir el total",
+      "estado": "Cumple",
+      "resultado": "El producto 5 se retiró. Total USD 55.50"
+    },
+    {
+      "id": "P04",
+      "prueba": "Bloquear solicitudes superiores al stock",
+      "estado": "Cumple",
+      "resultado": "Se rechazó la cantidad 25. Stock y pedidos conservaron sus valores"
+    },
+    {
+      "id": "P05",
+      "prueba": "Confirmar pedido y consultar registro persistente",
+      "estado": "Cumple",
+      "resultado": "Pedido persistente con tres unidades, importe calculado por servidor y consulta independiente"
+    },
+    {
+      "id": "P06",
+      "prueba": "Rechazar contacto obligatorio ausente",
+      "estado": "Cumple",
+      "resultado": "Nombre vacío rechazado y carrito conservado, sin crear otro pedido"
+    },
+    {
+      "id": "T07",
+      "prueba": "Reintento de confirmación sin duplicar pedido",
+      "estado": "Cumple",
+      "resultado": "El reintento recupera el pedido original y conserva el carrito nuevo"
+    },
+    {
+      "id": "T08",
+      "prueba": "Cantidades negativas cero decimales y malformadas",
+      "estado": "Cumple",
+      "resultado": "Se rechazaron seis cantidades inválidas en el servidor"
+    },
+    {
+      "id": "T09",
+      "prueba": "Protección CSRF y consulta no autorizada",
+      "estado": "Cumple",
+      "resultado": "CSRF bloqueado y pedidos ajenos ausentes sin enlace de consulta"
+    },
+    {
+      "id": "T10",
+      "prueba": "Dos compradores compiten por la última unidad",
+      "estado": "Cumple",
+      "resultado": "Un pedido confirmado y un rechazo controlado. Stock final 0"
+    },
+    {
+      "id": "T11",
+      "prueba": "Migración repetible sin reiniciar stock ni pedidos",
+      "estado": "Cumple",
+      "resultado": "Segunda ejecución mantiene ocho productos, pedidos y stock"
+    },
+    {
+      "id": "T12",
+      "prueba": "Configurar personal y conservar los módulos de la Unidad 1",
+      "estado": "Cumple",
+      "resultado": "Cuenta configurada por CLI y cinco módulos clínicos accesibles con su sesión"
+    }
+  ],
+  "metricas": {
+    "pedidos": 2,
+    "importe_simulado_usd": "61.25",
+    "ticket_promedio_usd": "30.63"
+  }
+}

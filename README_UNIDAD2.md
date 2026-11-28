@@ -1,0 +1,81 @@
+# Garras y Huellas y su módulo de compras
+
+Proyecto académico de Sistemas de Información Avanzada, Unidad 2, grupo 6 de 6SB. La tienda amplía el sistema veterinario de la Unidad 1 con ocho productos ficticios en las categorías Alimentos y Accesorios, carrito y pedidos persistentes. El pago aparece como SIMULADO en la confirmación y en el pedido.
+
+## Ejecutar en XAMPP
+
+Se requiere Apache, PHP 8.2 o superior con PDO MySQL y MySQL o MariaDB con InnoDB. El módulo utiliza PHP, HTML y CSS locales. No requiere descargar paquetes de JavaScript.
+
+1. Extraer la carpeta `garras_y_huellas` en `C:\xampp\htdocs`.
+2. Iniciar Apache y MySQL en XAMPP.
+3. Si existe la base de la Unidad 1, conservarla. En una instalación nueva, importar `sql/garras_huellas.sql` en phpMyAdmin. Ese archivo de instalación inicial contiene instrucciones DROP y debe utilizarse exclusivamente en una base de demostración nueva.
+4. Comprobar `config.php`. Admite `VET_DB_HOST`, `VET_DB_PORT`, `VET_DB_NAME`, `VET_DB_USER` y `VET_DB_PASS` mediante variables del entorno. El valor predeterminado corresponde a XAMPP local.
+5. Ejecutar la migración aditiva desde PowerShell en la carpeta del proyecto.
+
+```powershell
+& C:\xampp\php\php.exe tools\instalar_comercio.php
+```
+
+También se puede importar `sql/comercio.sql` desde phpMyAdmin después de seleccionar la base correcta. La migración se puede repetir y conserva el stock, los precios y los pedidos ya registrados.
+
+6. Abrir [la tienda local](http://localhost/garras_y_huellas/). El catálogo y las compras de prueba funcionan como visitante.
+
+## Recorrido de compra
+
+Elegir productos, agregarlos al carrito, cambiar cantidades o retirar artículos, revisar el total y continuar a la confirmación. Usar nombres ficticios y correos de prueba como `comprador@example.invalid`. Se solicita nombre, correo y teléfono. El pedido recibe un código y se guarda en MariaDB junto con su detalle.
+
+Los importes se expresan en USD. Los precios son finales para esta demostración. No se añaden impuestos, descuentos ni cargos de envío. La entrega propuesta es retiro en clínica. Subtotal y total coinciden.
+
+El enlace de consulta permite recuperar el pedido desde otro navegador. Contiene un identificador secreto y debe conservarse de forma privada. La página Pedidos muestra los últimos diez pedidos de la sesión actual. No existe una búsqueda pública de pedidos por nombre o correo.
+
+## Acceso del personal
+
+El enlace Personal abre los módulos clínicos y utiliza las cuentas de la instalación existente. El ZIP entregable no incluye contraseñas ni hashes de acceso. En una instalación nueva, las filas ficticias de usuarios conservan sus relaciones con las citas, pero carecen de una contraseña utilizable.
+
+Para establecer una cuenta local, definir en el entorno `VET_SETUP_EMAIL`, `VET_SETUP_NAME`, `VET_SETUP_PASSWORD` y `VET_SETUP_ROLE`, y ejecutar el siguiente comando. El rol debe existir en la tabla roles. La contraseña requiere entre 10 y 72 bytes. El comando puede actualizar y activar el correo indicado.
+
+```powershell
+& C:\xampp\php\php.exe tools\crear_usuario.php
+```
+
+Las variables deben introducirse localmente. Evitar copiarlas al informe, a capturas o a archivos compartidos.
+
+## Pruebas reproducibles
+
+La batería usa Node.js 20 o superior y los ejecutables PHP y MySQL de XAMPP. Crea una base temporal con un nombre aleatorio y la elimina al terminar. La cuenta de base de datos necesita permiso para crear esa base de prueba.
+
+```powershell
+node pruebas\comercio.mjs
+```
+
+Se pueden establecer `VET_PHP_BIN` y `VET_MYSQL_BIN` para otras ubicaciones. Los resultados se escriben en `docs/unidad2/resultados_pruebas.json`. P01 a P06 corresponden a las pruebas de la consigna. Las comprobaciones adicionales cubren reintentos, cantidades malformadas, CSRF, privacidad, concurrencia y repetición de la migración.
+
+## Estructura
+
+| Archivo | Responsabilidad |
+|---|---|
+| `index.php` | Rutas públicas de compra y rutas del sistema clínico |
+| `app/commerce.php` | Carrito en sesión, validaciones y transacciones de pedidos |
+| `app/commerce_views.php` | Catálogo, carrito, confirmación y consulta |
+| `assets/commerce.css` | Presentación adaptable a escritorio y móvil |
+| `sql/comercio.sql` | Cuatro tablas nuevas y catálogo ficticio |
+| `tools/instalar_comercio.php` | Instalación aditiva por consola |
+| `tools/crear_usuario.php` | Configuración local de acceso del personal |
+| `pruebas/comercio.mjs` | Pruebas con almacenamiento real en una base temporal |
+| `docs/unidad2/` | Evidencias, resultados y guía de exposición |
+
+## Integridad y límites
+
+El servidor obtiene los precios desde la base y calcula en centavos enteros. Al confirmar, bloquea los productos en un orden estable, comprueba existencias, registra la cabecera y el detalle y descuenta stock en una transacción. La clave única de confirmación evita duplicar el pedido ante un reintento. Los formularios usan un token CSRF. Las consultas emplean parámetros preparados.
+
+Los pedidos son simulados, no acreditan pagos bancarios y utilizan información ficticia. La disponibilidad se vuelve a comprobar al confirmar. El carrito no reserva stock. El módulo no envía correos ni procesa tarjetas. La aplicación se entrega para demostración académica local.
+
+## Documentación y entrega
+
+El informe editable se encuentra en `docs/unidad2/Informe_Unidad2_Garras_y_Huellas.docx` en el repositorio y se incluye en `docs/unidad2` del ZIP. La guía de exposición está en `docs/unidad2/GUIA_EXPOSICION.md`. El informe identifica las responsabilidades asignadas a los integrantes y los componentes entregados en cada área.
+
+Para regenerar el paquete desde el workspace de preparación se utiliza `tools/preparar_entrega.py` con Python. Este comando reúne los archivos necesarios y elimina credenciales del contenido de instalación que incorpora al ZIP.
+
+## Herramientas y autoría
+
+Se utilizó Codex para apoyar implementación, pruebas y documentación. El equipo es responsable de revisar el código, reproducir la demostración y comprender los resultados. Las referencias técnicas se registran en el informe.

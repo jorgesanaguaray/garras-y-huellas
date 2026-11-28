@@ -1,0 +1,69 @@
+﻿id_mascota,id_cliente,codigo_mascota,especie,raza,sexo,fecha_nacimiento,activo
+1,18,M-0001,Gato,Europeo de pelo corto,Macho,2015-12-19,1
+2,35,M-0002,Perro,Labrador,Hembra,2023-11-20,1
+3,10,M-0003,Perro,Schnauzer,Hembra,2019-10-25,1
+4,27,M-0004,Perro,Beagle,Macho,2019-01-07,1
+5,2,M-0005,Perro,Poodle,Hembra,2021-10-25,1
+6,19,M-0006,Perro,Mestizo,Macho,2015-05-21,1
+7,36,M-0007,Perro,Mestizo,Hembra,2015-11-02,1
+8,11,M-0008,Conejo,Mestizo,Hembra,2016-12-19,1
+9,28,M-0009,Perro,Mestizo,Macho,2019-06-22,1
+10,3,M-0010,Gato,Europeo de pelo corto,Hembra,2021-03-28,1
+11,20,M-0011,Gato,Siamés,Macho,2015-09-15,1
+12,37,M-0012,Gato,Siamés,Hembra,2023-04-19,1
+13,12,M-0013,Gato,Siamés,Hembra,2017-11-28,1
+14,29,M-0014,Perro,Labrador,Hembra,2025-05-12,1
+15,4,M-0015,Perro,Labrador,Hembra,2017-12-01,1
+16,21,M-0016,Perro,Golden retriever,Macho,2023-02-13,1
+17,38,M-0017,Perro,Schnauzer,Macho,2019-05-12,1
+18,13,M-0018,Perro,Beagle,Hembra,2025-01-08,1
+19,30,M-0019,Perro,Schnauzer,Macho,2025-04-29,1
+20,5,M-0020,Perro,Mestizo,Macho,2023-03-19,1
+21,22,M-0021,Perro,Labrador,Macho,2019-12-23,1
+22,39,M-0022,Gato,Mestizo,Macho,2017-09-20,1
+23,14,M-0023,Perro,Schnauzer,Macho,2014-04-22,1
+24,31,M-0024,Gato,Mestizo,Macho,2024-12-12,1
+25,6,M-0025,Perro,Mestizo,Hembra,2014-03-16,1
+26,23,M-0026,Perro,Beagle,Macho,2025-03-11,1
+27,40,M-0027,Perro,Poodle,Hembra,2020-01-27,1
+28,15,M-0028,Gato,Siamés,Macho,2022-09-17,1
+29,32,M-0029,Gato,Siamés,Macho,2025-02-22,1
+30,7,M-0030,Conejo,Mestizo,Macho,2020-09-25,1
+31,24,M-0031,Perro,Beagle,Macho,2017-01-13,1
+32,41,M-0032,Perro,Labrador,Macho,2020-04-10,1
+33,16,M-0033,Gato,Mestizo,Hembra,2020-07-09,1
+34,33,M-0034,Perro,Mestizo,Macho,2014-04-01,1
+35,8,M-0035,Gato,Persa,Macho,2019-09-22,1
+36,25,M-0036,Gato,Siamés,Hembra,2020-04-13,1
+37,42,M-0037,Perro,Mestizo,Hembra,2022-05-16,1
+38,17,M-0038,Perro,Labrador,Hembra,2021-05-15,1
+39,34,M-0039,Conejo,Mestizo,Macho,2022-05-30,1
+40,9,M-0040,Perro,Mestizo,Macho,2020-11-26,1
+41,26,M-0041,Perro,Mestizo,Macho,2014-11-28,1
+42,1,M-0042,Perro,Mestizo,Hembra,2025-04-30,1
+43,18,M-0043,Gato,Siamés,Hembra,2019-01-19,1
+44,35,M-0044,Perro,Schnauzer,Macho,2018-01-15,1
+45,10,M-0045,Perro,Beagle,Hembra,2018-02-09,1
+46,27,M-0046,Gato,Persa,Hembra,2016-05-19,1
+47,2,M-0047,Perro,Labrador,Macho,2023-03-18,1
+48,19,M-0048,Perro,Golden retriever,Macho,2016-02-17,1
+49,36,M-0049,Ave,Canario,Macho,2025-03-27,1
+50,11,M-0050,Perro,Schnauzer,Macho,2023-12-15,1
+51,28,M-0051,Perro,Beagle,Macho,2021-11-22,1
+52,3,M-0052,Gato,Persa,Hembra,2023-11-16,1
+53,20,M-0053,Perro,Poodle,Macho,2015-01-21,1
+54,37,M-0054,Perro,Labrador,Macho,2016-10-07,1
+55,12,M-0055,Perro,Mestizo,Macho,2023-03-27,1
+56,29,M-0056,Gato,Siamés,Macho,2016-01-22,1
+57,4,M-0057,Perro,Mestizo,Macho,2023-05-03,1
+58,21,M-0058,Gato,Europeo de pelo corto,Macho,2019-09-13,1
+59,38,M-0059,Conejo,Mestizo,Hembra,2018-11-28,1
+60,13,M-0060,Conejo,Enano,Macho,2021-10-26,1
+61,30,M-0061,Gato,Europeo de pelo corto,Macho,2019-05-06,1
+62,5,M-0062,Perro,Mestizo,Hembra,2017-02-18,1
+63,22,M-0063,Perro,Golden retriever,Macho,2018-04-28,1
+64,39,M-0064,Ave,Periquito,Macho,2024-03-30,1
+65,14,M-0065,Perro,Beagle,Macho,2015-12-23,1
+66,31,M-0066,Perro,Schnauzer,Macho,2016-03-08,1
+67,6,M-0067,Gato,Mestizo,Macho,2022-06-11,1
+68,23,M-0068,Perro,Beagle,Hembra,2025-04-10,1
