@@ -1,0 +1,30 @@
+{
+  "fecha": "2026-12-01T16:42:56.272Z",
+  "entorno": "Instalador comercial PHP y MySQL/MariaDB, base temporal aislada",
+  "total": 3,
+  "correctas": 3,
+  "pruebas": [
+    {
+      "id": "CF01",
+      "prueba": "Preparar el catálogo anterior en una base temporal vacía",
+      "estado": "Cumple",
+      "resultado": "Ocho productos con sus IDs originales y dos categorías, importados desde la semilla anterior."
+    },
+    {
+      "id": "CF02",
+      "prueba": "Actualizar descripciones de semilla y conservar datos personalizados y pedidos",
+      "estado": "Cumple",
+      "resultado": "Siete descripciones de semilla actualizadas. La descripción personalizada de pelota, los ocho IDs y nombres, el precio y stock modificados y la cabecera y detalle del pedido permanecieron intactos."
+    },
+    {
+      "id": "CF03",
+      "prueba": "Repetir la instalación sin cambios adicionales en el catálogo ni en los pedidos",
+      "estado": "Cumple",
+      "resultado": "La segunda ejecución fue idempotente y conservó el catálogo completo, la personalización y el pedido de prueba."
+    }
+  ],
+  "limpieza": {
+    "bases_temporales_creadas": 1,
+    "bases_temporales_eliminadas": 1
+  }
+}

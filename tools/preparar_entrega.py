@@ -81,6 +81,7 @@ def prepare_delivery():
         "tools/instalar_comercio.php", "tools/instalar_sistema.php", "tools/crear_usuario.php",
         "tools/adaptar_informe_plantilla.py",
         "pruebas/comercio.mjs", "pruebas/despliegue.mjs", "pruebas/publicacion.mjs",
+        "pruebas/catalogo_fotografias.mjs",
     ):
         add_file(files, name)
     # Las carpetas de código se recorren con una lista de exclusiones explícita.

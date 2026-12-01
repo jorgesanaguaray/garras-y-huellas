@@ -9,11 +9,13 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/../app/bootstrap.php';
 
 try {
-    $sql = file_get_contents(__DIR__ . '/../sql/comercio.sql');
-    if ($sql === false) throw new RuntimeException('No se pudo leer sql/comercio.sql.');
-    $statements = preg_split('/;\s*(?:\r?\n|$)/', $sql);
-    foreach ($statements as $statement) {
-        if (trim($statement) !== '') db()->exec($statement);
+    foreach (['comercio.sql', 'catalogo_fotografias.sql'] as $filename) {
+        $sql = file_get_contents(__DIR__ . '/../sql/' . $filename);
+        if ($sql === false) throw new RuntimeException('No se pudo leer sql/' . $filename . '.');
+        $statements = preg_split('/;\s*(?:\r?\n|$)/', $sql);
+        foreach ($statements as $statement) {
+            if (trim($statement) !== '') db()->exec($statement);
+        }
     }
     fwrite(STDOUT, "Tienda instalada. Las existencias y los pedidos anteriores se conservaron.\n");
 } catch (Throwable $exception) {

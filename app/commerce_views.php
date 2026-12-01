@@ -17,54 +17,21 @@ function commerce_icon(string $name): string {
 }
 
 function commerce_product_art(int $id): string {
-    $art = match ($id) {
-        1, 2, 3 => <<<'SVG'
-            <path d="M71 36h98l10 122H61L71 36Z" fill="#e9b763"/>
-            <path d="M76 31h88v17H76z" fill="#175e52"/>
-            <path d="M68 146h105l6 12H61z" fill="#d99d46"/>
-            <rect x="79" y="65" width="82" height="63" rx="17" fill="#fff8e9"/>
-            <path d="M102 109c0-8 11-20 18-20s18 12 18 20c0 10-13 4-18 4s-18 6-18-4Z" fill="#278c78"/>
-            <ellipse cx="108" cy="80" rx="5" ry="7" fill="#278c78" transform="rotate(-22 108 80)"/>
-            <ellipse cx="132" cy="80" rx="5" ry="7" fill="#278c78" transform="rotate(22 132 80)"/>
-            SVG,
-        4 => <<<'SVG'
-            <path d="M59 83c-6-14 8-28 22-21l16 9h46l16-9c14-7 28 7 22 21l-6 12 6 12c6 14-8 28-22 21l-16-9H97l-16 9c-14 7-28-7-22-21l6-12-6-12Z" fill="#d9aa68"/>
-            <path d="M92 76v39m56-39v39" stroke="#b68140" stroke-width="4" stroke-linecap="round"/>
-            <path d="m101 86 7 6-7 6m38-12-7 6 7 6" fill="none" stroke="#fff1d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            SVG,
-        5 => <<<'SVG'
-            <path d="M80 71c0-23 16-39 40-39s40 16 40 39v48c0 21-16 37-40 37s-40-16-40-37V71Z" fill="none" stroke="#258875" stroke-width="20"/>
-            <path d="M80 80v27m80-27v27" stroke="#f5b965" stroke-width="20"/>
-            <rect x="108" y="29" width="24" height="28" rx="5" fill="#df9c49"/>
-            <circle cx="120" cy="124" r="17" fill="#efb663"/>
-            <path d="m114 124 4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            SVG,
-        6 => <<<'SVG'
-            <path d="M83 99C50 97 40 66 52 47c12-21 43-14 46 6 3 17-6 29-15 46l48 45c16 15 31 6 38-6" stroke="#258875" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="m85 99 13 12" stroke="#e8af60" stroke-width="13"/>
-            <rect x="163" y="119" width="16" height="23" rx="5" transform="rotate(35 171 130)" fill="#d0d7cd" stroke="#74897b" stroke-width="2"/>
-            <path d="m178 122 8-12c9-14 24-2 16 11l-8 11c-4 5-9 6-14 2" stroke="#82998a" stroke-width="7" stroke-linecap="round"/>
-            <path d="m194 110-8 12" stroke="#f0f4eb" stroke-width="3" stroke-linecap="round"/>
-            SVG,
-        7 => <<<'SVG'
-            <ellipse cx="120" cy="145" rx="64" ry="10" fill="#174a3e" opacity=".08"/>
-            <path d="M58 92h124l-13 51H71L58 92Z" fill="#9dafa9"/>
-            <path d="m66 107 8 30h91l8-30" fill="#bfcfc8"/>
-            <ellipse cx="120" cy="92" rx="62" ry="20" fill="#d9e3dc"/>
-            <ellipse cx="120" cy="92" rx="48" ry="13" fill="#728d80"/>
-            <ellipse cx="120" cy="95" rx="42" ry="9" fill="#afc7b8"/>
-            <path d="M103 119c0-5 11-10 17-10s17 5 17 10c0 6-12 3-17 3s-17 3-17-3Z" fill="#f4f4e8"/>
-            SVG,
-        8 => <<<'SVG'
-            <circle cx="120" cy="94" r="57" fill="#d9845d"/>
-            <path d="M68 73c39 25 63 56 72 76" stroke="#f7d6a1" stroke-width="11"/>
-            <path d="M149 47c-26 36-31 68-22 102" stroke="#f7d6a1" stroke-width="11"/>
-            <path d="M81 67c15-18 39-23 57-17" stroke="#eaa583" stroke-width="8" stroke-linecap="round"/>
-            <path d="M164 116c-6 19-21 28-33 30" stroke="#bf6947" stroke-width="6" stroke-linecap="round"/>
-            SVG,
-        default => '<rect x="68" y="49" width="104" height="104" rx="17" fill="#dbe8d4"/><path d="M98 58v-6a22 22 0 0 1 44 0v6" stroke="#278c78" stroke-width="7" stroke-linecap="round"/>',
-    };
-    return '<svg class="product-art" viewBox="0 0 240 185" fill="none" aria-hidden="true"><ellipse cx="120" cy="159" rx="73" ry="8" fill="#164b3f" opacity=".07"/>'.$art.'</svg>';
+    $photos = [
+        1 => ['archivo' => 'perro-adulto-2kg.jpg', 'alt' => 'Alimento Pro-can para perro adulto, presentación de 2 kg', 'lado' => 1500],
+        2 => ['archivo' => 'gato-adulto-1kg.webp', 'alt' => 'Alimento Master Cat adulto sabor carne, empaque referencial', 'lado' => 1000],
+        3 => ['archivo' => 'cachorro-1kg.webp', 'alt' => 'Alimento Purina Dog Chow para cachorros', 'lado' => 1000],
+        4 => ['archivo' => 'premios-perro-150g.webp', 'alt' => 'Premios Duke’s Jerky de hígado de res para perro, 150 g', 'lado' => 500],
+        5 => ['archivo' => 'collar-ajustable.webp', 'alt' => 'Collar rosado ajustable para perro', 'lado' => 1024],
+        6 => ['archivo' => 'correa-paseo.webp', 'alt' => 'Correa roja tipo cuerda para pasear con perros', 'lado' => 1500],
+        7 => ['archivo' => 'comedero-acero.webp', 'alt' => 'Comedero de acero inoxidable con base negra', 'lado' => 1500],
+        8 => ['archivo' => 'pelota-juego.jpg', 'alt' => 'Pelota azul con relieve hexagonal para perro', 'lado' => 1500],
+    ];
+    if (isset($photos[$id])) {
+        $photo = $photos[$id];
+        return '<img class="product-photo" src="assets/productos/'.e($photo['archivo']).'" alt="'.e($photo['alt']).'" width="'.$photo['lado'].'" height="'.$photo['lado'].'" loading="lazy" decoding="async">';
+    }
+    return '<svg class="product-art" viewBox="0 0 240 185" fill="none" aria-hidden="true"><ellipse cx="120" cy="159" rx="73" ry="8" fill="#164b3f" opacity=".07"/><rect x="68" y="49" width="104" height="104" rx="17" fill="#dbe8d4"/><path d="M98 58v-6a22 22 0 0 1 44 0v6" stroke="#278c78" stroke-width="7" stroke-linecap="round"/></svg>';
 }
 
 function commerce_hero_art(): string {
@@ -278,7 +245,7 @@ function commerce_render_catalog(): void {
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
-        <p class="catalog-footnote">Precios finales en USD. Sin cargos adicionales por impuestos, envío ni descuentos en esta demostración. Disponibilidad sujeta a confirmación.</p>
+        <p class="catalog-footnote">Precios de demostración en USD por unidad o presentación indicada. Imágenes referenciales. Sin cargos adicionales por impuestos, envío ni descuentos. Disponibilidad sujeta a confirmación.</p>
     </section>
     <section class="care-banner">
         <span><?= commerce_icon('paw') ?></span>

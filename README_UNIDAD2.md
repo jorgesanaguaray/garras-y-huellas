@@ -22,6 +22,8 @@ Se requiere Apache, PHP 8.2 o superior con PDO MySQL y MySQL o MariaDB con InnoD
 
 También se puede importar `sql/comercio.sql` desde phpMyAdmin después de seleccionar la base correcta. La migración se puede repetir y conserva el stock, los precios y los pedidos ya registrados.
 
+Después de la semilla, importar también `sql/catalogo_fotografias.sql` para actualizar las descripciones según las fotografías del catálogo. El instalador por consola ejecuta ambos archivos automáticamente. La revisión solo reemplaza descripciones originales de la semilla y conserva textos personalizados, precios, existencias y pedidos.
+
 6. Abrir [la tienda local](http://localhost/garras_y_huellas/). El catálogo y las compras de prueba funcionan como visitante.
 
 ## Recorrido de compra
@@ -57,6 +59,8 @@ Se pueden establecer `VET_PHP_BIN` y `VET_MYSQL_BIN` para otras ubicaciones. Los
 
 La publicación en Railway se comprobó con diez pruebas HTTP adicionales, registradas en `docs/unidad2/resultados_publicacion.json`. El script `pruebas/publicacion.mjs` requiere `VET_PUBLIC_URL` explícito y registra un pedido simulado por ejecución. Ejecutarlo nuevamente modifica el stock del catálogo de demostración.
 
+`node pruebas/catalogo_fotografias.mjs` comprueba la actualización de descripciones, la conservación de datos personalizados y pedidos y la repetición de la instalación en una base temporal. Su registro independiente está en `docs/unidad2/resultados_catalogo_fotografias.json`.
+
 ## Estructura
 
 | Archivo | Responsabilidad |
@@ -67,7 +71,9 @@ La publicación en Railway se comprobó con diez pruebas HTTP adicionales, regis
 | `app/about_views.php` | Página pública Quiénes somos, equipo y preguntas frecuentes |
 | `assets/commerce.css` | Presentación adaptable a escritorio y móvil |
 | `assets/about.css` y `assets/equipo/` | Presentación de la página informativa y fotos proporcionadas por el equipo |
+| `assets/productos/` | Ocho fotografías proporcionadas para catálogo y carrito |
 | `sql/comercio.sql` | Cuatro tablas nuevas y catálogo ficticio |
+| `sql/catalogo_fotografias.sql` | Revisión protegida de las descripciones de la semilla |
 | `tools/instalar_comercio.php` | Instalación aditiva por consola |
 | `tools/crear_usuario.php` | Configuración local de acceso del personal |
 | `pruebas/comercio.mjs` | Pruebas con almacenamiento real en una base temporal |
@@ -78,6 +84,8 @@ La publicación en Railway se comprobó con diez pruebas HTTP adicionales, regis
 El servidor obtiene los precios desde la base y calcula en centavos enteros. Al confirmar, bloquea los productos en un orden estable, comprueba existencias, registra la cabecera y el detalle y descuenta stock en una transacción. La clave única de confirmación evita duplicar el pedido ante un reintento. Los formularios usan un token CSRF. Las consultas emplean parámetros preparados.
 
 Los pedidos son simulados, no acreditan pagos bancarios y utilizan información ficticia. La disponibilidad se vuelve a comprobar al confirmar. El carrito no reserva stock. El módulo no envía correos ni procesa tarjetas. La aplicación permite una demostración académica pública y también se puede ejecutar localmente.
+
+Desde el 1 de diciembre de 2026, el catálogo usa las ocho fotos proporcionadas y descripciones acordes con sus marcas y características visibles. Los precios conservan sus valores de demostración; no son cotizaciones de mercado. La ficha de Master Cat corresponde a venta por 1 kg y aclara que la imagen muestra un empaque de referencia de 20 kg. Las fotografías originales se conservan sin cambios de formato ni contenido.
 
 ## Documentación y entrega
 

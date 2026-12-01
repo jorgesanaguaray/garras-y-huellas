@@ -31,3 +31,11 @@ La semilla SQL publicada contiene cuentas ficticias sin contraseñas utilizables
 Se verificó la nueva ruta pública `index.php?page=nosotros` en el servidor local. Contiene misión, visión, valores, información del proyecto, los cinco integrantes y cuatro preguntas frecuentes. Las cinco fotografías originales de 420 × 420 píxeles se copiaron sin alteraciones y no contienen metadatos EXIF. Se comprobaron su carga, los enlaces del menú y del pie, las anclas y la apertura de preguntas mediante teclado.
 
 La revisión visual cubrió anchos de 1280, 768, 375 y 320 píxeles, sin desbordamiento horizontal. Un producto agregado al carrito se conservó al visitar Quiénes somos y regresar al carrito, con total USD 18,50; después se retiró el artículo de la sesión de prueba, sin registrar pedidos ni modificar existencias. La consola del navegador no mostró errores ni avisos durante el recorrido.
+
+## Catálogo fotográfico del 1 de diciembre de 2026
+
+Las ocho imágenes proporcionadas se integraron en catálogo y carrito conservando sus bytes originales. Se actualizaron las descripciones de marca, sabor, color y presentación mediante `sql/catalogo_fotografias.sql`, con condiciones que preservan las descripciones personalizadas. Los precios de demostración permanecen iguales.
+
+La batería aislada `pruebas/catalogo_fotografias.mjs` superó tres casos: preparación desde la semilla anterior, actualización conservando precio y stock modificados, descripción personalizada y pedido con detalle, y repetición idempotente. La base temporal se eliminó. Al aplicar la revisión a la instalación local también se contrastaron las huellas de productos y pedidos: no cambiaron precios, existencias, identificadores ni detalles históricos.
+
+En navegador se verificaron las ocho fotografías cargadas, imágenes completas sin recortes, filtros por categoría y miniatura del collar en el carrito por USD 7,25. Se revisaron anchos de 1280, 375 y 320 píxeles sin desbordamiento horizontal y sin errores de consola. El artículo de la sesión de prueba se retiró al terminar; no se registraron compras adicionales.
