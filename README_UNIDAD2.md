@@ -4,6 +4,8 @@ Proyecto académico de Sistemas de Información Avanzada, Unidad 2, grupo 6 de 6
 
 [Abrir la tienda pública](https://garras-y-huellas-production.up.railway.app/) · [Repositorio en GitHub](https://github.com/jorgesanaguaray/garras-y-huellas)
 
+La página [Quiénes somos](https://garras-y-huellas-production.up.railway.app/index.php?page=nosotros) presenta el propósito, misión, visión y valores de Garras y Huellas, el equipo con sus cinco fotografías y preguntas frecuentes. Se accede desde el menú y el pie de página. Sus perfiles describen las responsabilidades académicas del proyecto.
+
 ## Ejecutar en XAMPP
 
 Se requiere Apache, PHP 8.2 o superior con PDO MySQL y MySQL o MariaDB con InnoDB. El módulo utiliza PHP, HTML y CSS locales. No requiere descargar paquetes de JavaScript.
@@ -62,7 +64,9 @@ La publicación en Railway se comprobó con diez pruebas HTTP adicionales, regis
 | `index.php` | Rutas públicas de compra y rutas del sistema clínico |
 | `app/commerce.php` | Carrito en sesión, validaciones y transacciones de pedidos |
 | `app/commerce_views.php` | Catálogo, carrito, confirmación y consulta |
+| `app/about_views.php` | Página pública Quiénes somos, equipo y preguntas frecuentes |
 | `assets/commerce.css` | Presentación adaptable a escritorio y móvil |
+| `assets/about.css` y `assets/equipo/` | Presentación de la página informativa y fotos proporcionadas por el equipo |
 | `sql/comercio.sql` | Cuatro tablas nuevas y catálogo ficticio |
 | `tools/instalar_comercio.php` | Instalación aditiva por consola |
 | `tools/crear_usuario.php` | Configuración local de acceso del personal |

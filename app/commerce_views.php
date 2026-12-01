@@ -82,6 +82,7 @@ function commerce_start_layout(string $page, array $cart): void {
         'carrito' => 'Tu carrito',
         'confirmar' => 'Confirmar pedido',
         'pedido' => 'Mis pedidos',
+        'nosotros' => 'Quiénes somos',
     ];
     $title = $titles[$page] ?? $titles['catalogo'];
     ?>
@@ -92,12 +93,17 @@ function commerce_start_layout(string $page, array $cart): void {
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <meta name="color-scheme" content="light">
         <title><?= e($title) ?> · Garras y Huellas</title>
+        <meta name="description" content="<?= e($page === 'nosotros'
+            ? 'Conoce Garras y Huellas, nuestra misión, visión, valores y el equipo que desarrolla este proyecto académico para el cuidado de las mascotas.'
+            : 'Explora alimentos y accesorios para mascotas, prepara tu carrito y registra un pedido simulado en Garras y Huellas.') ?>">
+        <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
         <link rel="stylesheet" href="assets/commerce.css">
+        <?php if ($page === 'nosotros'): ?><link rel="stylesheet" href="assets/about.css"><?php endif; ?>
     </head>
     <body class="shop-body">
     <a class="skip-link" href="#contenido">Ir al contenido</a>
     <div class="academic-bar">
-        Proyecto académico <span aria-hidden="true">·</span> Datos ficticios
+        Proyecto académico <span aria-hidden="true">·</span> Compras de prueba
         <span aria-hidden="true">·</span> Pago SIMULADO
     </div>
     <header class="shop-header">
@@ -107,7 +113,7 @@ function commerce_start_layout(string $page, array $cart): void {
                 <span><strong>Garras &amp; Huellas</strong><small>CUIDADO QUE ACOMPAÑA</small></span>
             </a>
             <nav class="shop-nav" aria-label="Navegación de la tienda">
-                <?php foreach (['catalogo'=>'Catálogo', 'pedido'=>'Mis pedidos'] as $route=>$label): ?>
+                <?php foreach (['catalogo'=>'Catálogo', 'nosotros'=>'Quiénes somos', 'pedido'=>'Mis pedidos'] as $route=>$label): ?>
                     <a href="<?= e(qs($route)) ?>"<?= $page === $route ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
                 <?php endforeach; ?>
             </nav>
@@ -140,8 +146,14 @@ function commerce_end_layout(): void {
     <footer class="shop-footer">
         <div class="shop-container footer-inner">
             <a class="footer-brand" href="<?= e(qs('catalogo')) ?>"><?= commerce_icon('paw') ?><strong>Garras &amp; Huellas</strong></a>
+            <nav class="footer-links" aria-label="Información de Garras y Huellas">
+                <a href="<?= e(qs('nosotros')) ?>">Quiénes somos</a>
+                <a href="<?= e(qs('nosotros')) ?>#mision">Misión y visión</a>
+                <a href="<?= e(qs('nosotros')) ?>#equipo">Nuestro equipo</a>
+                <a href="<?= e(qs('nosotros')) ?>#preguntas">Preguntas frecuentes</a>
+            </nav>
             <p>Un pequeño cuidado hace una gran diferencia.</p>
-            <span>Tienda académica · Quito, Ecuador</span>
+            <span>Proyecto académico · Universidad Agraria del Ecuador · Grupo 6, 6SB</span>
         </div>
     </footer>
     </body>
@@ -544,6 +556,7 @@ function render_commerce_page(string $page): void {
         'carrito' => commerce_render_cart($cart),
         'confirmar' => commerce_render_checkout($cart),
         'pedido' => commerce_render_order($order,$token!==''),
+        'nosotros' => commerce_render_about(),
         default => commerce_render_catalog(),
     };
     commerce_end_layout();

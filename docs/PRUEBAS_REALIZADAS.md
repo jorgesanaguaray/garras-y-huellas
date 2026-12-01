@@ -25,3 +25,9 @@ Las seis capturas se encuentran en `docs/unidad2/evidencias`. El informe Word fu
 La versión final completa la plantilla DOCX proporcionada, con Calibri y cabeceras verdes. Se conservaron los catorce marcadores, la numeración 1–12, las cuatro geometrías de sección y las partes de estilos y numeración del documento de referencia. La comprobación detallada está en `docs/unidad2/resultados_plantilla.json`.
 
 La semilla SQL publicada contiene cuentas ficticias sin contraseñas utilizables. Las cuentas del personal se configuran localmente mediante `tools/crear_usuario.php`.
+
+## Página Quiénes somos del 1 de diciembre de 2026
+
+Se verificó la nueva ruta pública `index.php?page=nosotros` en el servidor local. Contiene misión, visión, valores, información del proyecto, los cinco integrantes y cuatro preguntas frecuentes. Las cinco fotografías originales de 420 × 420 píxeles se copiaron sin alteraciones y no contienen metadatos EXIF. Se comprobaron su carga, los enlaces del menú y del pie, las anclas y la apertura de preguntas mediante teclado.
+
+La revisión visual cubrió anchos de 1280, 768, 375 y 320 píxeles, sin desbordamiento horizontal. Un producto agregado al carrito se conservó al visitar Quiénes somos y regresar al carrito, con total USD 18,50; después se retiró el artículo de la sesión de prueba, sin registrar pedidos ni modificar existencias. La consola del navegador no mostró errores ni avisos durante el recorrido.

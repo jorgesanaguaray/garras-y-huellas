@@ -5,11 +5,12 @@ require __DIR__.'/app/actions.php';
 require __DIR__.'/app/views.php';
 require __DIR__.'/app/commerce.php';
 require __DIR__.'/app/commerce_views.php';
+require __DIR__.'/app/about_views.php';
 
 try {
     if ($_SERVER['REQUEST_METHOD']==='POST') handle_post();
     $page=trim((string)($_GET['page']??'catalogo'));
-    $publicPages=['catalogo','carrito','confirmar','pedido'];
+    $publicPages=['catalogo','carrito','confirmar','pedido','nosotros'];
     if(in_array($page,$publicPages,true)) {
         header('Cache-Control: no-store');
         header('Referrer-Policy: no-referrer');
