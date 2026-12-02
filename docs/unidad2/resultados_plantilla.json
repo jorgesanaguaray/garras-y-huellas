@@ -1,14 +1,16 @@
 {
-  "fecha": "2026-11-28",
+  "fecha": "2026-12-01",
   "plantilla": "Tarea_Unidad2_S6_S7_S8.docx",
+  "referencia_verificada": "tmp/plantilla_unidad2/referencia.docx",
   "sha256_plantilla": "e3c33be24c31b8d4a498834dbd383c26a3d1c47e543f7b8f4bb06b3c0c5864a0",
-  "estado": "ADAPTADO_Y_REVISADO_EN_WORD",
-  "paginas_totales": 13,
-  "paginas_desarrollo": 11,
+  "estado": "REVISADO_EN_WORD",
+  "paginas_totales": 14,
+  "paginas_desarrollo": 12,
   "apartados_numerados": 12,
   "tablas": 11,
-  "capturas": 6,
+  "capturas": 8,
   "diagramas": 1,
+  "imagenes": 9,
   "marcadores_conservados": 14,
   "secciones_word_con_geometria_preservada": 4,
   "partes_preservadas_byte_a_byte": [
@@ -23,16 +25,26 @@
     "word/fontTable.xml",
     "docProps/custom.xml"
   ],
+  "metodo_renderizado": {
+    "intento_inicial": "render_docx.py no pudo ejecutarse por ausencia de soffice.exe.",
+    "exportacion_pdf": "Microsoft Word",
+    "rasterizacion": "Poppler del runtime de Codex incluido",
+    "revision_visual": "Catorce páginas PNG inspeccionadas a tamaño original por dos revisores."
+  },
   "comprobaciones": [
-    "Referencia original y copia retenida sin modificaciones.",
+    "Copia retenida de la referencia intacta y SHA-256 verificado.",
     "Calibri, colores verdes, numeración, rejillas y cuatro geometrías de sección conservados.",
     "Tabla de identificación, diez tablas de la plantilla y catálogo complementario completados.",
-    "Seis capturas y diagrama con bytes idénticos a las evidencias originales.",
-    "Marcadores originales y relaciones existentes conservados; enlaces públicos clicables.",
-    "Pie actualizado mediante sustitución textual sin alterar anclajes ni formato.",
-    "Trece páginas exportadas desde Word y revisadas visualmente.",
-    "Última copia con restauración de marcadores idéntica píxel a píxel a la versión visual aprobada.",
-    "Contraseña del personal ausente del paquete del documento."
+    "Ocho capturas actualizadas del sitio público y un diagrama con bytes idénticos a sus fuentes.",
+    "Catorce marcadores originales conservados; enlaces públicos incluidos.",
+    "Pie actualizado mediante sustitución textual que mantiene su formato.",
+    "Catorce páginas exportadas desde Word y revisadas visualmente sin cortes ni superposiciones.",
+    "Seis capturas comerciales y dos de misión, visión y equipo; evidencia móvil adicional incluida.",
+    "Bloqueo HTML de la figura 5 distinguido de las pruebas del servidor del 28 de noviembre.",
+    "Pruebas históricas de 13 casos funcionales, 4 del instalador y 10 de publicación conservadas."
   ],
-  "asistencia": "Adaptación, revisión y documentación preparadas con asistencia de Codex; revisión académica final a cargo del equipo."
+  "asistencia": "Adaptación, revisión y documentación preparadas con asistencia de Codex; revisión académica final a cargo del equipo.",
+  "sha256_informe": "e39aefc1537028f16a3f48f1bebb782fdd22875ee0ae4aa787c59455fc448ae7",
+  "imagenes_incrustadas_identicas_a_las_fuentes": true,
+  "copia_final_identica_a_la_revisada_salvo_metadato_paginas": true
 }

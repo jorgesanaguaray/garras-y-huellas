@@ -1,18 +1,17 @@
 {
   "version": 1,
   "idioma": "es-EC",
-  "estado_documental": "LISTO_PARA_REVISION_ACADEMICA",
-  "fecha_preparacion": "2026-11-28",
+  "estado_documental": "REVISADO_EN_WORD",
+  "fecha_preparacion": "2026-12-01",
   "titulo": "Garras y Huellas - Módulo de catálogo, carrito de compras y pedidos simulados",
   "notas_editoriales": [
     "Contenido del informe actualizado con los resultados registrados de las pruebas funcionales y del instalador.",
-    "La revisión visual del informe confirmó trece páginas totales y once páginas de desarrollo, excluidas portada y bibliografía.",
     "Las responsabilidades del equipo se asignaron para organizar la entrega. El desarrollo, las pruebas y el informe se prepararon con asistencia de Codex.",
     "El esquema comercial, los nombres de categorías y los productos se contrastaron con sql/comercio.sql y la lógica del módulo.",
     "Las referencias primarias se verificaron durante la preparación del informe el 28 de noviembre de 2026.",
     "Los pedidos y sus importes corresponden a datos ficticios del ejercicio académico. La revisión académica final corresponde al equipo.",
     "El repositorio y el sitio público tienen acceso verificado. Se registran por separado trece pruebas funcionales locales, cuatro comprobaciones locales del instalador y diez pruebas HTTP del alojamiento público.",
-    "El informe se completó en la plantilla DOCX docente: Calibri, títulos verdes, tabla de identificación, matriz de evidencias y estructura de doce apartados. Revisión visual final de trece páginas realizada en Word."
+    "El informe actualizado el 1 de diciembre de 2026 incluye ocho capturas públicas y un diagrama. Las catorce páginas exportadas desde Word se revisaron visualmente; doce corresponden al desarrollo, más portada y bibliografía. Se conserva la plantilla verde, Calibri y doce apartados numerados."
   ],
   "portada": {
     "institucion": "Universidad Agraria del Ecuador",
@@ -332,7 +331,7 @@
             ]
           ],
           "fuente": "sql/comercio.sql",
-          "nota": "Precios de la semilla de demostración. Contrastar precio y stock vigentes en el servidor al ejecutar las pruebas."
+          "nota": "Precios de demostración conservados. Las fotografías y descripciones se actualizaron el 1 de diciembre de 2026; Master Cat se vende por 1 kg y su imagen muestra un empaque referencial de 20 kg. Contrastar precio y stock vigentes en el servidor al ejecutar las pruebas."
         }
       ],
       "fuentes": [
@@ -500,9 +499,9 @@
         4
       ],
       "parrafos": [
-        "El navegador presenta las páginas de catálogo, carrito, confirmación y pedido mediante HTML, CSS y formularios. index.php dirige cada solicitud a la página correspondiente. app/commerce.php concentra la lógica comercial y app/commerce_views.php genera la interfaz. La conexión PDO de app/bootstrap.php permite consultar MariaDB con sentencias preparadas. La documentación de PDO sustenta la separación entre la instrucción SQL y sus parámetros, así como la delimitación de transacciones (The PHP Group, s. f.-a, s. f.-c).",
+        "El navegador presenta catálogo, carrito, confirmación, pedido y Quiénes somos con HTML, CSS y formularios. index.php dirige las solicitudes; app/commerce.php aplica la lógica comercial, app/commerce_views.php presenta la tienda y app/about_views.php informa misión, visión, valores, equipo y preguntas frecuentes. PDO conecta MySQL 8 en Railway y MariaDB en XAMPP mediante consultas preparadas (The PHP Group, s. f.-a, s. f.-c).",
         "El carrito reside en la sesión PHP como una relación entre identificador de producto y cantidad. Cada lectura obtiene del servidor el nombre, el precio y las existencias vigentes. Esta representación conserva la intención de compra y permite recalcular los importes con datos del catálogo. El detalle del pedido persiste la información aplicada a la operación para que su consulta mantenga trazabilidad. El cálculo monetario convierte los precios decimales a centavos enteros y vuelve a representar los resultados con dos decimales al persistirlos.",
-        "La migración sql/comercio.sql incorpora el esquema comercial y sus productos de demostración. tools/instalar_comercio.php permite ejecutarla por línea de comandos. La instalación debe ser repetible y conservar los registros existentes. Las páginas públicas se identifican mediante catalogo, carrito, confirmar y pedido en el parámetro page del punto de entrada."
+        "sql/comercio.sql incorpora el esquema y sus productos de demostración; sql/catalogo_fotografias.sql actualiza las descripciones originales sin sustituir personalizaciones. tools/instalar_comercio.php ejecuta ambas migraciones y conserva los registros. Las rutas públicas son catalogo, carrito, confirmar, pedido y nosotros."
       ],
       "tablas": [
         {
@@ -565,10 +564,11 @@
         5,
         6,
         7,
-        8
+        8,
+        9
       ],
       "parrafos": [
-        "Las seis figuras corresponden al módulo ejecutado con datos ficticios. Documentan catálogo, incorporación al carrito, actualización, eliminación, validación y consulta de una constancia. Las capturas muestran los estados relevantes y mantienen ocultos el token secreto y las credenciales."
+        "Las ocho capturas del sitio público se renovaron el 1 de diciembre de 2026. Las seis primeras muestran estados de compra con datos ficticios y disponibilidad de distintos momentos; las otras muestran misión, visión y equipo. La validación HTML se distingue de las pruebas del servidor. Se ocultan el enlace privado y las credenciales."
       ],
       "figuras": [
         {
@@ -579,23 +579,33 @@
           "requisitos": [
             "RF-01"
           ],
-          "explicacion": "El catálogo presenta ocho productos distribuidos en Alimentos y Accesorios, con precio y stock visibles.",
-          "observacion_real": "El catálogo presenta ocho productos distribuidos en Alimentos y Accesorios, con precio y stock visibles.",
-          "estado": "CAPTURA_REAL_INCLUIDA"
+          "explicacion": "El catálogo público conserva ocho productos en Alimentos y Accesorios y utiliza las nuevas fotografías. La captura muestra las fichas de alimentos, con precio en USD, stock y acción de agregar al carrito. Los importes siguen siendo valores de demostración.",
+          "observacion_real": "El catálogo público conserva ocho productos en Alimentos y Accesorios y utiliza las nuevas fotografías. La captura muestra las fichas de alimentos, con precio en USD, stock y acción de agregar al carrito. Los importes siguen siendo valores de demostración.",
+          "estado": "CAPTURA_PUBLICA_ACTUALIZADA",
+          "resumen_matriz": "Fotografías nuevas, dos categorías y precios de demostración en USD.",
+          "fecha_captura": "2026-12-01",
+          "zona_horaria_captura": "America/Guayaquil",
+          "origen": "https://garras-y-huellas-production.up.railway.app/",
+          "sha256": "63d98ac80defc3bba3a75fc3892242911f1200ecb592bf58b2d13813fd4435c8"
         },
         {
           "numero": 2,
           "archivo": "02_carrito.jpg",
           "titulo": "Carrito con dos artículos agregados",
-          "pagina_desarrollo": 5,
+          "pagina_desarrollo": 6,
           "requisitos": [
             "RF-02",
             "RF-06"
           ],
           "prueba": "P01",
-          "explicacion": "El carrito contiene una unidad de alimento para perro adulto y una de collar ajustable. Su total es USD 25,75.",
-          "observacion_real": "El carrito contiene una unidad de alimento para perro adulto y una de collar ajustable. Su total es USD 25,75.",
-          "estado": "CAPTURA_REAL_INCLUIDA"
+          "explicacion": "El carrito contiene una unidad de alimento para perro adulto y una de collar ajustable. Las miniaturas corresponden a las nuevas fotografías. Los subtotales de USD 18,50 y USD 7,25 producen un total de USD 25,75 antes de confirmar.",
+          "observacion_real": "El carrito contiene una unidad de alimento para perro adulto y una de collar ajustable. Las miniaturas corresponden a las nuevas fotografías. Los subtotales de USD 18,50 y USD 7,25 producen un total de USD 25,75 antes de confirmar.",
+          "estado": "CAPTURA_PUBLICA_ACTUALIZADA",
+          "resumen_matriz": "Alimento y collar, una unidad de cada uno: total USD 25,75.",
+          "fecha_captura": "2026-12-01",
+          "zona_horaria_captura": "America/Guayaquil",
+          "origen": "https://garras-y-huellas-production.up.railway.app/",
+          "sha256": "28bec2eb5925191aa7018394da9622bc29e8aa01b72fb2335033d82e6c25754d"
         },
         {
           "numero": 3,
@@ -607,23 +617,33 @@
             "RF-06"
           ],
           "prueba": "P02",
-          "explicacion": "El alimento se actualiza a tres unidades y se conserva el collar. El total recalculado es USD 62,75.",
-          "observacion_real": "El alimento se actualiza a tres unidades y se conserva el collar. El total recalculado es USD 62,75.",
-          "estado": "CAPTURA_REAL_INCLUIDA"
+          "explicacion": "El alimento para perro adulto cambia a tres unidades y el collar permanece con una unidad. El servidor recalcula el total a USD 62,75 y conserva dos líneas de carrito. La captura registra el resultado de la actualización en la publicación.",
+          "observacion_real": "El alimento para perro adulto cambia a tres unidades y el collar permanece con una unidad. El servidor recalcula el total a USD 62,75 y conserva dos líneas de carrito. La captura registra el resultado de la actualización en la publicación.",
+          "estado": "CAPTURA_PUBLICA_ACTUALIZADA",
+          "resumen_matriz": "Tres alimentos y un collar: total recalculado USD 62,75.",
+          "fecha_captura": "2026-12-01",
+          "zona_horaria_captura": "America/Guayaquil",
+          "origen": "https://garras-y-huellas-production.up.railway.app/",
+          "sha256": "a8f401c0b758fc975bb21c16a912944d449a8f8a1578108f02f154f8ce114ad2"
         },
         {
           "numero": 4,
           "archivo": "04_eliminacion.jpg",
           "titulo": "Eliminación de un producto del carrito",
-          "pagina_desarrollo": 6,
+          "pagina_desarrollo": 7,
           "requisitos": [
             "RF-04",
             "RF-06"
           ],
           "prueba": "P03",
-          "explicacion": "El collar se elimina y permanecen tres unidades de alimento. El total resultante es USD 55,50.",
-          "observacion_real": "El collar se elimina y permanecen tres unidades de alimento. El total resultante es USD 55,50.",
-          "estado": "CAPTURA_REAL_INCLUIDA"
+          "explicacion": "El collar se elimina y permanecen tres unidades de alimento para perro adulto. El total baja a USD 55,50, coherente con tres unidades a USD 18,50. La selección restante puede continuar a la confirmación del pedido.",
+          "observacion_real": "El collar se elimina y permanecen tres unidades de alimento para perro adulto. El total baja a USD 55,50, coherente con tres unidades a USD 18,50. La selección restante puede continuar a la confirmación del pedido.",
+          "estado": "CAPTURA_PUBLICA_ACTUALIZADA",
+          "resumen_matriz": "Se retira el collar: permanecen tres alimentos por USD 55,50.",
+          "fecha_captura": "2026-12-01",
+          "zona_horaria_captura": "America/Guayaquil",
+          "origen": "https://garras-y-huellas-production.up.railway.app/",
+          "sha256": "4f5ed73a13817dfe861e8a4bc1ab836c7cbc1dc851dc6001c0450f6c833cfd55"
         },
         {
           "numero": 5,
@@ -634,23 +654,68 @@
             "RF-05"
           ],
           "prueba": "P04",
-          "explicacion": "La validación del campo bloquea una cantidad superior a la disponibilidad. P04 comprueba además el rechazo en el servidor y la conservación del stock y los pedidos.",
-          "observacion_real": "La validación del campo bloquea una cantidad superior a la disponibilidad. P04 comprueba además el rechazo en el servidor y la conservación del stock y los pedidos.",
-          "estado": "CAPTURA_REAL_INCLUIDA"
+          "explicacion": "Se intenta introducir 25 unidades con un máximo visible de 24. La validación HTML del navegador bloquea el envío; esta captura no acredita una respuesta del servidor. El rechazo del servidor se comprobó por separado en P04, dentro de la batería local del 28 de noviembre.",
+          "observacion_real": "Se intenta introducir 25 unidades con un máximo visible de 24. La validación HTML del navegador bloquea el envío; esta captura no acredita una respuesta del servidor. El rechazo del servidor se comprobó por separado en P04, dentro de la batería local del 28 de noviembre.",
+          "estado": "CAPTURA_PUBLICA_ACTUALIZADA",
+          "resumen_matriz": "Validación HTML: 25 supera el máximo de 24; P04 cubre el servidor.",
+          "fecha_captura": "2026-12-01",
+          "zona_horaria_captura": "America/Guayaquil",
+          "origen": "https://garras-y-huellas-production.up.railway.app/",
+          "sha256": "9cd681c3b939d363ee1bf0bf265cc669436e78487c9e97f9a7ef6106d13fa046",
+          "validacion_observada": "VALIDACION_NATIVA_HTML_MAX_24_INTENTO_25_SIN_ENVIO"
         },
         {
           "numero": 6,
           "archivo": "06_pedido.jpg",
           "titulo": "Pedido confirmado y registro consultable",
-          "pagina_desarrollo": 7,
+          "pagina_desarrollo": 8,
           "requisitos": [
             "RF-07",
             "RF-08"
           ],
           "prueba": "P05",
-          "explicacion": "La constancia GH-261128-3AC39AD7EC muestra tres unidades de alimento por USD 55,50, estado Confirmado, pago SIMULADO y retiro en clínica sin cargos de envío.",
-          "observacion_real": "La constancia GH-261128-3AC39AD7EC muestra tres unidades de alimento por USD 55,50, estado Confirmado, pago SIMULADO y retiro en clínica sin cargos de envío.",
-          "estado": "CAPTURA_REAL_INCLUIDA"
+          "explicacion": "La constancia GH-261201-FDD505FAAB muestra tres unidades de alimento a USD 18,50 y un total de USD 55,50. Incluye el detalle, contacto ficticio, pago SIMULADO y retiro en clínica. El enlace privado de consulta no se expone.",
+          "observacion_real": "La constancia GH-261201-FDD505FAAB muestra tres unidades de alimento a USD 18,50 y un total de USD 55,50. Incluye el detalle, contacto ficticio, pago SIMULADO y retiro en clínica. El enlace privado de consulta no se expone.",
+          "estado": "CAPTURA_PUBLICA_ACTUALIZADA",
+          "resumen_matriz": "Pedido público GH-261201-FDD505FAAB por USD 55,50, pago SIMULADO.",
+          "fecha_captura": "2026-12-01",
+          "zona_horaria_captura": "America/Guayaquil",
+          "origen": "https://garras-y-huellas-production.up.railway.app/",
+          "sha256": "30723d17f3eb6648e1341a09e473ae52a2100a1db1d2dcf3a84ab0f5eda6b3f1"
+        },
+        {
+          "numero": 7,
+          "archivo": "08_mision_vision.jpg",
+          "titulo": "Quiénes somos misión y visión",
+          "requisitos": [
+            "Información institucional"
+          ],
+          "pagina_desarrollo": 8,
+          "explicacion": "Quiénes somos presenta el propósito académico de Garras y Huellas y sus textos de misión y visión. Esta sección explica el servicio y los valores del proyecto y complementa la información comercial del catálogo.",
+          "observacion_real": "Quiénes somos presenta el propósito académico de Garras y Huellas y sus textos de misión y visión. Esta sección explica el servicio y los valores del proyecto y complementa la información comercial del catálogo.",
+          "resumen_matriz": "Propósito académico, misión y visión accesibles públicamente.",
+          "estado": "CAPTURA_PUBLICA_ACTUALIZADA",
+          "fecha_captura": "2026-12-01",
+          "zona_horaria_captura": "America/Guayaquil",
+          "origen": "https://garras-y-huellas-production.up.railway.app/",
+          "sha256": "57260df47d76126857e87d7d009623983a6ae2f6dc85e1d350ad995f13c7ce84"
+        },
+        {
+          "numero": 8,
+          "archivo": "09_equipo.jpg",
+          "titulo": "Equipo del proyecto y responsabilidades",
+          "requisitos": [
+            "Información del equipo"
+          ],
+          "pagina_desarrollo": 9,
+          "explicacion": "La página muestra a Romina Luna, Evelyn Pérez, Solange Saa, Jorge Sanaguaray y Dayanna Solís con sus fotografías y áreas de responsabilidad. Los identifica como estudiantes del grupo 6, paralelo 6SB, de la Universidad Agraria del Ecuador.",
+          "observacion_real": "La página muestra a Romina Luna, Evelyn Pérez, Solange Saa, Jorge Sanaguaray y Dayanna Solís con sus fotografías y áreas de responsabilidad. Los identifica como estudiantes del grupo 6, paralelo 6SB, de la Universidad Agraria del Ecuador.",
+          "resumen_matriz": "Cinco integrantes, fotografías y áreas de responsabilidad.",
+          "estado": "CAPTURA_PUBLICA_ACTUALIZADA",
+          "fecha_captura": "2026-12-01",
+          "zona_horaria_captura": "America/Guayaquil",
+          "origen": "https://garras-y-huellas-production.up.railway.app/",
+          "sha256": "5e00f067404e709d830144ab888c463e0d36e9c061d9900a21353291ba065163"
         }
       ]
     },
@@ -658,10 +723,10 @@
       "numero": 7,
       "titulo": "7. Matriz de pruebas funcionales",
       "paginas_desarrollo": [
-        8
+        9
       ],
       "parrafos": [
-        "La batería funcional registró 13 comprobaciones con 13 resultados Cumple en un entorno local de PHP 8 y MariaDB con base temporal. pruebas/comercio.mjs contiene las solicitudes y aserciones y docs/unidad2/resultados_pruebas.json conserva sus resultados.",
+        "La batería funcional del 28 de noviembre de 2026 registró 13 comprobaciones correctas en un entorno local de PHP y MariaDB con base temporal. pruebas/comercio.mjs contiene las solicitudes y aserciones y resultados_pruebas.json conserva sus resultados. Las capturas públicas del 1 de diciembre corresponden a una ejecución independiente y no sustituyen ese registro histórico.",
         "Las seis pruebas obligatorias se relacionan con las capturas y se complementan con controles de cantidades inválidas, idempotencia, consulta autorizada, concurrencia, compatibilidad clínica y migración. Los datos de contacto utilizados son ficticios."
       ],
       "pruebas": [
@@ -873,7 +938,7 @@
       "numero": 8,
       "titulo": "8. Riesgos y controles de la solución",
       "paginas_desarrollo": [
-        9
+        10
       ],
       "parrafos": [
         "La integridad del pedido depende de tratar la validación y la persistencia como parte del mismo proceso. El navegador facilita la interacción y el servidor decide qué artículos, cantidades e importes puede aceptar. Los controles siguientes se vinculan con riesgos concretos y tienen una comprobación prevista en la batería de pruebas.",
@@ -944,7 +1009,7 @@
       "numero": 9,
       "titulo": "9. Indicadores y relación con Business Intelligence",
       "paginas_desarrollo": [
-        10
+        11
       ],
       "parrafos": [
         "La persistencia de pedidos permite construir indicadores con una unidad de análisis definida. Cada pedido confirmado cuenta una vez, aunque contenga varias líneas. Los resultados deben delimitar un período y un estado para que un reintento de confirmación o una unión con el detalle no multiplique el conteo.",
@@ -1005,7 +1070,7 @@
       "numero": 10,
       "titulo": "10. Resultados, limitaciones y recomendaciones",
       "paginas_desarrollo": [
-        11
+        12
       ],
       "resultado_general": "Trece comprobaciones funcionales locales, cuatro del instalador y diez del sitio público con resultado Cumple.",
       "parrafos": [
@@ -1039,7 +1104,7 @@
       "numero": 11,
       "titulo": "11. Conclusiones individuales y contribuciones",
       "paginas_desarrollo": [
-        11
+        12
       ],
       "estado_conclusion_grupal": "INCLUIDA_EN_EL_INFORME",
       "contribuciones": [
@@ -1220,7 +1285,7 @@
         {
           "nombre": "HTML, CSS y formularios",
           "finalidad": "Presentación e interacción del módulo comercial mediante formularios. El JavaScript del sistema clínico se conserva para su navegación interna.",
-          "bibliotecas_externas": "El módulo comercial utiliza HTML, CSS, fuentes e ilustraciones propias incluidas en los archivos entregados."
+          "bibliotecas_externas": "El módulo utiliza HTML, CSS, fuentes locales, ilustraciones y las fotografías de productos y del equipo proporcionadas para el proyecto."
         },
         {
           "nombre": "Codex de OpenAI",
@@ -1258,11 +1323,14 @@
       "entorno": "Instalador CLI PHP y MySQL/MariaDB, bases temporales aisladas"
     },
     "maquetacion": {
-      "paginas_totales": 13,
-      "paginas_desarrollo": 11,
+      "paginas_totales": 14,
+      "paginas_desarrollo": 12,
       "portada": 1,
       "bibliografia": 1,
-      "estado": "REVISION_VISUAL_COMPLETADA"
+      "estado": "REVISADO_EN_WORD",
+      "fecha_revision": "2026-12-01",
+      "capturas": 8,
+      "diagramas": 1
     },
     "publicacion": {
       "estado": "VERIFICADO",
@@ -1283,6 +1351,22 @@
         "PUB09",
         "PUB10"
       ]
+    },
+    "evidencias_publicas_actualizadas": {
+      "fecha_captura": "2026-12-01",
+      "zona_horaria_captura": "America/Guayaquil",
+      "figuras_documento": 8,
+      "capturas_comerciales": 6,
+      "capturas_institucionales": 2,
+      "pedido_simulado": "GH-261201-FDD505FAAB",
+      "unidades_alimento": 3,
+      "total_usd": "55.50",
+      "validacion_figura_5": "Nativa HTML; intento 25 con máximo 24; envío bloqueado antes del servidor",
+      "evidencia_movil_adicional": "docs/unidad2/evidencias/07_movil.jpg",
+      "viewport_movil_px": 390,
+      "ancho_contenido_px": 375,
+      "ancho_desplazamiento_px": 375,
+      "desbordamiento_horizontal": false
     }
   },
   "anexos": [
@@ -1307,14 +1391,16 @@
       "estado": "INCLUIDO"
     },
     {
-      "titulo": "Capturas originales del flujo",
+      "titulo": "Capturas públicas actualizadas del flujo y de Quiénes somos",
       "archivos": [
         "docs/unidad2/evidencias/01_catalogo.jpg",
         "docs/unidad2/evidencias/02_carrito.jpg",
         "docs/unidad2/evidencias/03_actualizacion.jpg",
         "docs/unidad2/evidencias/04_eliminacion.jpg",
         "docs/unidad2/evidencias/05_validacion.jpg",
-        "docs/unidad2/evidencias/06_pedido.jpg"
+        "docs/unidad2/evidencias/06_pedido.jpg",
+        "docs/unidad2/evidencias/08_mision_vision.jpg",
+        "docs/unidad2/evidencias/09_equipo.jpg"
       ],
       "estado": "INCLUIDO"
     },
@@ -1330,9 +1416,10 @@
   "plantilla_documental": {
     "plantilla": "Tarea_Unidad2_S6_S7_S8.docx",
     "sha256_plantilla": "e3c33be24c31b8d4a498834dbd383c26a3d1c47e543f7b8f4bb06b3c0c5864a0",
-    "estado": "ADAPTADO_Y_REVISADO_EN_WORD",
-    "paginas_totales": 13,
-    "paginas_desarrollo": 11,
-    "constructor": "tools/adaptar_informe_plantilla.py"
+    "estado": "REVISADO_EN_WORD",
+    "paginas_totales": 14,
+    "paginas_desarrollo": 12,
+    "constructor": "tools/adaptar_informe_plantilla.py",
+    "fecha_revision": "2026-12-01"
   }
 }

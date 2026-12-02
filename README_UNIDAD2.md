@@ -91,7 +91,11 @@ Desde el 1 de diciembre de 2026, el catálogo usa las ocho fotos proporcionadas 
 
 El informe editable se encuentra en `docs/unidad2/Informe_Unidad2_Garras_y_Huellas.docx` en el repositorio y se incluye en `docs/unidad2` del ZIP. La guía de exposición está en `docs/unidad2/GUIA_EXPOSICION.md`. El informe identifica las responsabilidades asignadas a los integrantes y los componentes entregados en cada área.
 
-El informe final completa la plantilla DOCX proporcionada: conserva Calibri, títulos y cabeceras verdes, numeración 1–12 y las tablas de identificación, evidencias, pruebas, riesgos, indicadores y contribuciones. Fue revisado en Word en sus 13 páginas, con 11 páginas de desarrollo. `docs/unidad2/resultados_plantilla.json` registra las comprobaciones de formato y conservación de la referencia.
+El informe final completa la plantilla DOCX proporcionada: conserva Calibri, títulos y cabeceras verdes, numeración 1–12 y las tablas de identificación, evidencias, pruebas, riesgos, indicadores y contribuciones. Sus 14 páginas, con 12 páginas de desarrollo más portada y bibliografía, se exportaron desde Word y se revisaron visualmente. `docs/unidad2/resultados_plantilla.json` registra el método y las comprobaciones de formato y conservación de la referencia.
+
+Las ocho figuras del informe utilizan capturas actualizadas del sitio público del 1 de diciembre de 2026: seis estados comerciales con las nuevas fotografías y dos evidencias de Quiénes somos, misión, visión y equipo. El pedido de demostración `GH-261201-FDD505FAAB` contiene tres unidades de alimento por USD 55,50, con pago SIMULADO. Las capturas documentan momentos distintos de la publicación; el stock visible puede variar. La validación HTML de la figura 5 se distingue de la prueba del servidor P04. Los registros de 13 pruebas funcionales, 4 del instalador y 10 de publicación conservan su fecha histórica del 28 de noviembre.
+
+La evidencia móvil adicional `07_movil.jpg` se comprobó con viewport de 390 píxeles y área de contenido de 375 píxeles, sin desbordamiento horizontal. Se incluye en el paquete de evidencias y complementa las ocho figuras del documento.
 
 Para volver a completar esa plantilla con Python, Pillow y lxml, indicar la ruta al DOCX original. El constructor comprueba su huella antes de producir una copia y conserva el archivo original. La salida debe revisarse visualmente antes de reemplazar el informe del repositorio.
 

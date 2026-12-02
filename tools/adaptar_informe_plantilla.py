@@ -273,8 +273,8 @@ class FilledTemplate:
         for name, original in self.original.items():
             if name not in EDITABLE and self.parts[name] != original:
                 raise ValueError('Se modificó una parte que debía preservarse: ' + name)
-        if len(self.document.xpath('//w:drawing', namespaces=NS)) != 7:
-            raise ValueError('Falta alguna de las seis capturas o el diagrama.')
+        if len(self.document.xpath('//w:drawing', namespaces=NS)) != 9:
+            raise ValueError('Falta alguna de las ocho capturas o el diagrama.')
         destination.parent.mkdir(parents=True, exist_ok=True)
         with ZipFile(destination, 'w', ZIP_DEFLATED) as package:
             for name, value in self.parts.items():
@@ -283,7 +283,7 @@ class FilledTemplate:
             'plantilla_sha256': REFERENCE_SHA,
             'partes_preservadas': [name for name in self.original if name not in EDITABLE],
             'partes_modificadas': [name for name in self.original if self.original[name] != self.parts[name]],
-            'secciones_word': 4, 'apartados_numerados': 12, 'imagenes': 7,
+            'secciones_word': 4, 'apartados_numerados': 12, 'imagenes': 9,
             'tablas': len(self.document.xpath('//w:tbl', namespaces=NS)),
             'salida': str(destination),
         }
@@ -325,7 +325,7 @@ def build(reference, destination, verified_pages=None):
     cover_heading = r.set_text(deepcopy(r.source[4]), 'Portada e identificación del equipo')
     replacements[0] = [title, subtitle, cover_heading, identification,
                        r.paragraph('Docente: ' + cover['docente_segun_avance']),
-                       r.paragraph('Datos ficticios y pago SIMULADO · Noviembre de 2026'), deepcopy(r.source[0])]
+                       r.paragraph('Datos ficticios y pago SIMULADO · Diciembre de 2026'), deepcopy(r.source[0])]
     replacements[1] = replacements[2] = replacements[4] = replacements[6] = []
     summary = (
         'Garras y Huellas dispone de un sistema académico para administrar clientes, mascotas, citas e historiales clínicos. '
@@ -349,7 +349,7 @@ def build(reference, destination, verified_pages=None):
     catalog = s[3]['tablas'][1]
     replacements[22] = [r.paragraph(catalog['titulo'], prototype=4, keep=True),
                         r.table(40, catalog['filas'], catalog['columnas']),
-                        r.paragraph('Los precios iniciales se expresan en USD. No se añaden impuestos, descuentos ni cargos de envío. El retiro en clínica no tiene costo en la demostración. El pago es SIMULADO.')]
+                        r.paragraph('Los precios de demostración se expresan en USD. No se añaden impuestos, descuentos ni cargos de envío. El retiro en clínica no tiene costo y el pago es SIMULADO. Las ocho fotografías y las descripciones se actualizaron el 1 de diciembre de 2026. Master Cat se ofrece por 1 kg; su imagen referencia un empaque de 20 kg.')]
     replacements[26] = [r.heading(26, page=True)]
     replacements[27] = [r.paragraph(s[4]['parrafos'][0])]
     requirements = s[4]['tablas'][0]['filas']
@@ -360,37 +360,23 @@ def build(reference, destination, verified_pages=None):
         'El carrito vacío impide avanzar. Las cantidades inválidas o el stock insuficiente generan un error y conservan la selección. La operación válida registra el pedido, descuenta existencias y permite consultar la constancia mediante su enlace privado.', width=13.5)
     replacements[37] = [r.heading(37)]
     replacements[38] = [r.paragraph(
-        'La interfaz utiliza PHP 8.2, HTML, CSS y formularios. index.php dirige las rutas, app/commerce.php aplica las reglas comerciales y app/commerce_views.php presenta las vistas. PDO conecta las consultas preparadas con MySQL 8 en Railway. Docker y GitHub permiten desplegar la rama main; XAMPP con MariaDB conserva la ejecución local.'),
+        'La interfaz utiliza PHP 8.2, HTML, CSS y formularios. index.php dirige las rutas, app/commerce.php aplica las reglas comerciales y app/commerce_views.php presenta las vistas. app/about_views.php incorpora Quiénes somos, misión, visión, valores, equipo y preguntas frecuentes. PDO conecta MySQL 8 en Railway. Docker y GitHub despliegan main; XAMPP con MariaDB conserva la ejecución local.'),
         r.paragraph('El carrito guarda identificadores y cantidades en la sesión PHP; obtiene precios y stock del servidor en cada lectura. El cálculo usa centavos enteros. El pedido y su detalle conservan el nombre y precio aplicados para mantener la trazabilidad de la operación (The PHP Group, s. f.-a, s. f.-b).')]
     replacements[40] = [r.table(40, s[5]['tablas'][0]['filas'])]
     replacements[42] = [r.paragraph('Una categoría agrupa productos; un pedido contiene uno o más detalles y un producto puede aparecer en distintos detalles. La confirmación bloquea existencias en un orden estable, valida stock y contacto, registra la cabecera y las líneas y descuenta stock en una transacción. Si falla una condición, revierte los cambios. La clave única de confirmación impide duplicados y el token privado permite consultar la constancia (Oracle, s. f.).')]
-    captions = [
-        'El catálogo muestra ocho productos en Alimentos y Accesorios. Cada ficha informa el precio en USD, las unidades disponibles y la acción de agregar al carrito. La semilla y la prueba RF01 corroboran la cantidad total de productos y categorías.',
-        'El carrito contiene un alimento para perro adulto y un collar ajustable, con una unidad de cada uno. Los subtotales de USD 18,50 y USD 7,25 producen un total de USD 25,75 y permiten revisar la selección antes de confirmar.',
-        'La cantidad de alimento para perro adulto cambia a tres unidades. El collar permanece con una unidad y el servidor recalcula el total a USD 62,75. El resultado demuestra la actualización de cantidad sin duplicar las líneas del carrito.',
-        'El collar se elimina y permanecen tres unidades de alimento para perro adulto. El total baja a USD 55,50, resultado coherente con tres unidades a USD 18,50. La selección restante se mantiene disponible para continuar.',
-        'El campo de cantidad informa que la solicitud supera las unidades disponibles. La prueba P04 verifica además el rechazo del exceso en el servidor. Captura y prueba proceden de conjuntos ficticios distintos y tienen existencias iniciales diferentes.',
-        'La constancia muestra un pedido registrado de tres unidades de alimento por USD 55,50. Incluye código, detalle y pago SIMULADO, con retiro en clínica. La consulta por enlace privado recupera la información persistida sin exigir una compra nueva.',
-    ]
-    short = [
-        'Ocho productos, dos categorías y precios en USD; también verificado en RF01.',
-        'Alimento y collar, una unidad de cada uno: total USD 25,75.',
-        'Tres alimentos y un collar: total recalculado USD 62,75.',
-        'Se retira el collar: permanecen tres alimentos por USD 55,50.',
-        'Cantidad superior al stock bloqueada; P04 verifica la validación del servidor.',
-        'Pedido persistido por USD 55,50 y constancia con pago SIMULADO.',
-    ]
     figures = s[6]['figuras']
-    matrix = [[f'Figura {f["numero"]}', f['titulo'], brief] for f, brief in zip(figures, short)]
+    if len(figures) != 8 or [figure['numero'] for figure in figures] != list(range(1, 9)):
+        raise ValueError('Deben incluirse las seis evidencias comerciales y las dos institucionales.')
+    matrix = [[f'Figura {f["numero"]}', f['titulo'], f['resumen_matriz']] for f in figures]
     replacements[46] = [r.heading(46, page=True)]
-    replacements[47] = [r.paragraph('Las seis capturas corresponden al módulo ejecutado con datos ficticios. La matriz permite ubicar la evidencia y cada imagen conserva una explicación del comportamiento observado.')]
+    replacements[47] = [r.paragraph(s[6]['parrafos'][0])]
     evidence = [r.table(49, matrix)]
-    for i, (figure, description) in enumerate(zip(figures, captions)):
+    for i, figure in enumerate(figures):
         evidence.extend(r.picture(Path(figure['archivo']).with_suffix('.jpg').name,
-            f'Figura {i + 1}. {figure["titulo"]}', description, page=i in (1, 3, 5)))
+            f'Figura {figure["numero"]}. {figure["titulo"]}', figure['explicacion'], page=i in (1, 3, 5, 7)))
     replacements[49] = evidence
     replacements[52] = [r.heading(52)]
-    replacements[53] = [r.paragraph('La batería local ejecutó 13 comprobaciones en una base temporal de MariaDB, eliminada al finalizar. P01 a P06 cubren las operaciones obligatorias; los resultados completos se conservan en docs/unidad2/resultados_pruebas.json.')]
+    replacements[53] = [r.paragraph('La batería local del 28 de noviembre de 2026 ejecutó 13 comprobaciones en una base temporal de MariaDB, eliminada al finalizar. P01 a P06 cubren las operaciones obligatorias y constan en resultados_pruebas.json. Las capturas públicas del 1 de diciembre muestran una ejecución independiente y no sustituyen ese registro.')]
     test_rows = []
     labels = ['Agregar productos', 'Modificar cantidad', 'Eliminar artículo', 'Exceso de stock', 'Pedido válido', 'Campo vacío']
     for case, label in zip(s[7]['pruebas'], labels):
