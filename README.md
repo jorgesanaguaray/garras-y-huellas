@@ -1,4 +1,10 @@
-# Clínica Veterinaria Garras y Huellas — sistema web reconstruido
+# Garras y Huellas · Tienda de mascotas
+
+La aplicación actual utiliza **Laravel 12, Filament 5 y MySQL**. Está en [tienda/](tienda/) y se publica con el Dockerfile de la raíz. Incluye cuentas de clientes, catálogo, carrito, pago simulado, pedidos, inventario y administración visual. Los correos están desactivados por indicación del propietario.
+
+Consulta el [manual de instalación, operación y despliegue](docs/TIENDA_MANUAL.md). Accede a la [tienda](https://garras-y-huellas-production.up.railway.app/) o al [panel](https://garras-y-huellas-production.up.railway.app/admin).
+
+## Antecedentes de la versión PHP original
 
 **Proyecto académico de Programación 4, adaptado para la Tarea Autónoma 2 de Sistemas de Información Avanzada.**
 

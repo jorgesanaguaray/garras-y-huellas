@@ -13,6 +13,10 @@
 __pycache__/
 node_modules/
 vendor/
+/tienda/public/js/filament/
+/tienda/public/css/filament/
+/tienda/public/fonts/filament/
+/tienda/public/storage
 ~$*
 /demo/
 /Vista_Previa_Garras_y_Huellas.html

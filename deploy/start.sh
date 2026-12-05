@@ -20,7 +20,7 @@ sed -i -E "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${port}>/" \
 setup_log="$(mktemp)"
 trap 'rm -f "$setup_log"' EXIT
 attempt=1
-until php tools/instalar_sistema.php > "$setup_log" 2>&1; do
+until php artisan shop:install --no-interaction > "$setup_log" 2>&1; do
     if [ "$attempt" -ge 15 ]; then
         cat "$setup_log" >&2
         exit 1
@@ -29,11 +29,14 @@ until php tools/instalar_sistema.php > "$setup_log" 2>&1; do
     sleep 2
 done
 
-if [ "${VET_SETUP_ON_START:-0}" = '1' ]; then
-    if ! php tools/crear_usuario.php > "$setup_log" 2>&1; then
-        cat "$setup_log" >&2
-        exit 1
-    fi
+php artisan storage:link --force --no-interaction > /dev/null 2>&1 || true
+php artisan config:cache --no-interaction
+php artisan view:cache --no-interaction
+chown -R www-data:www-data storage bootstrap/cache
+
+# El trabajador solo se necesita cuando el propietario activa los correos.
+if [ "${SHOP_MAIL_ENABLED:-false}" = 'true' ]; then
+    php artisan queue:work --sleep=5 --tries=3 --timeout=60 &
 fi
 
 rm -f "$setup_log"

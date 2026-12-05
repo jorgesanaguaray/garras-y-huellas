@@ -1,4 +1,8 @@
-# Despliegue PHP y MySQL
+# Despliegue de Garras y Huellas
+
+El Dockerfile actual publica la tienda Laravel 12 y Filament 5 ubicada en `tienda/`, con PHP 8.3, Apache y MySQL. Sigue el [manual actual](../docs/TIENDA_MANUAL.md) para sus variables, almacenamiento de imágenes y operación. Los correos permanecen desactivados por decisión del propietario.
+
+## Antecedente del despliegue PHP original
 
 El contenedor conserva PHP 8.2, Apache y PDO MySQL. El mismo Dockerfile puede ejecutarse en un alojamiento que admita contenedores y una base MySQL o MariaDB accesible.
 
