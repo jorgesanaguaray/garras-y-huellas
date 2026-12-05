@@ -48,6 +48,16 @@ class MailAndMediaTest extends TestCase
         $this->assertSame(1, $delivery->fresh()->attempts);
     }
 
+    public function test_private_bucket_photos_use_signed_application_urls(): void
+    {
+        config(['filesystems.disks.public.driver' => 's3']);
+        foreach ([new \App\Models\Product(['image_path' => 'products/photo.webp']), new \App\Models\StoreSetting(['logo_path' => 'store/logo.png'])] as $model) {
+            $url = $model instanceof \App\Models\Product ? $model->imageUrl() : $model->logoUrl();
+            $this->assertStringContainsString('/archivos/', $url);
+            $this->assertTrue(URL::hasValidSignature(\Illuminate\Http\Request::create($url)));
+        }
+    }
+
     public function test_media_requires_valid_signature_and_refuses_non_images(): void
     {
         Storage::fake('public');

@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class PasswordLengthTest extends TestCase
@@ -44,5 +46,44 @@ class PasswordLengthTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('password');
 
         $this->assertDatabaseMissing('users', ['email' => 'limite@example.invalid']);
+    }
+
+    public function test_valid_profile_password_change_revokes_only_other_sessions_of_that_customer(): void
+    {
+        config(['shop.mail_enabled' => false, 'shop.require_email_verification' => false]);
+        $user = User::factory()->create(['password' => 'ActualSegura123', 'remember_token' => 'recordatorio-anterior']);
+        $otherCustomer = User::factory()->create();
+        $this->actingAs($user)->withSession(['password_change_test' => true]);
+        $currentSessionId = $this->app['session']->driver()->getId();
+        $remoteSessionId = str_repeat('r', 40);
+        $otherCustomerSessionId = str_repeat('o', 40);
+        foreach ([
+            [$currentSessionId, $user->id],
+            [$remoteSessionId, $user->id],
+            [$otherCustomerSessionId, $otherCustomer->id],
+        ] as [$id, $userId]) {
+            DB::table('sessions')->insert([
+                'id' => $id,
+                'user_id' => $userId,
+                'ip_address' => '127.0.0.1',
+                'user_agent' => 'Prueba de sesiones',
+                'payload' => base64_encode(serialize([])),
+                'last_activity' => time(),
+            ]);
+        }
+
+        $this->withCookie(config('session.cookie'), $currentSessionId)->patch(route('profile.update'), [
+            'name' => $user->name,
+            'current_password' => 'ActualSegura123',
+            'password' => 'NuevaSegura456',
+            'password_confirmation' => 'NuevaSegura456',
+        ])->assertRedirect(route('profile'))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseMissing('sessions', ['id' => $remoteSessionId]);
+        $this->assertDatabaseHas('sessions', ['id' => $currentSessionId, 'user_id' => $user->id]);
+        $this->assertDatabaseHas('sessions', ['id' => $otherCustomerSessionId, 'user_id' => $otherCustomer->id]);
+        $this->assertTrue(Hash::check('NuevaSegura456', $user->fresh()->password));
+        $this->assertFalse(Hash::check('ActualSegura123', $user->fresh()->password));
+        $this->assertNotSame('recordatorio-anterior', $user->fresh()->remember_token);
     }
 }

@@ -14,7 +14,7 @@ class StoreSetting extends Model
         if (!$this->logo_path) { return asset('assets/favicon.svg'); }
         if (str_starts_with($this->logo_path, 'assets/')) { return asset($this->logo_path); }
         return config('filesystems.disks.public.driver') === 's3'
-            ? Storage::disk('public')->temporaryUrl($this->logo_path, now()->addMinutes(15))
+            ? \Illuminate\Support\Facades\URL::temporarySignedRoute('media.show', now()->addMinutes(15), ['path' => $this->logo_path])
             : Storage::disk('public')->url($this->logo_path);
     }
 }

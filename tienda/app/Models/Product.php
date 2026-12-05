@@ -24,7 +24,7 @@ class Product extends Model
         if (!$this->image_path) { return asset('assets/favicon.svg'); }
         if (str_starts_with($this->image_path, 'assets/')) { return asset($this->image_path); }
         return config('filesystems.disks.public.driver') === 's3'
-            ? Storage::disk('public')->temporaryUrl($this->image_path, now()->addMinutes(15))
+            ? \Illuminate\Support\Facades\URL::temporarySignedRoute('media.show', now()->addMinutes(15), ['path' => $this->image_path])
             : Storage::disk('public')->url($this->image_path);
     }
     public function getImageUrlAttribute(): string { return $this->imageUrl(); }
