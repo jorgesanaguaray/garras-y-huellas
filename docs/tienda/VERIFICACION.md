@@ -23,3 +23,11 @@ Se aprobaron 42 pruebas de permisos de acceso, registro sin elevación de rol, c
 El pedido y su cuenta usan datos ficticios; no existió cobro bancario ni envío de mensajes. La [captura de la compra](evidencias/compra-publica.jpg) muestra el resultado del flujo público.
 
 Capturas adicionales: [catálogo público](evidencias/catalogo-publico.jpg), [panel administrativo](evidencias/panel-publico.jpg) y [correos desactivados](evidencias/correos-desactivados.jpg).
+
+## Actualización de IVA y entrega
+
+Se verificaron 68 pruebas de la compra ampliada, incluyendo tarifas mixtas de IVA, redondeo entero por línea, métodos de entrega, envío gratis opcional, configuración desde el panel, exportación CSV, importes históricos, rechazo de precios modificados y constancias. Las notificaciones se probaron con correo y colas simulados; el envío real continúa desactivado.
+
+En MySQL local se compararon productos, existencias, pedidos, artículos y movimientos antes y después de la migración, sin cambios en sus valores originales. Se asignó IVA 0% a los tres alimentos balanceados identificados; los demás productos usan inicialmente la tarifa general de 15%, editable desde el panel.
+
+La prueba de compra local **GH-261205-B237F79EAE** combinó alimento de USD 18,50 con IVA 0% y pelota de USD 5,75 con IVA 15%. El resumen mostró subtotal USD 24,25, IVA USD 0,86 y totales de USD 25,11 con retiro, USD 28,11 con envío local y USD 30,11 con envío nacional. Se confirmó con tarjeta ficticia y se consultó el mismo desglose en el panel administrativo. Al cancelar, se devolvieron las unidades al inventario y se conservaron los importes del pedido.

@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 /** One-time, additive import. Existing new-store records are never overwritten by a redeploy. */
 class LegacyImportService
 {
+    private const ZERO_VAT_FOODS = ['ALI-PERRO-ADULTO', 'ALI-GATO-ADULTO', 'ALI-CACHORRO'];
     private const IMAGES = [
         'ALI-PERRO-ADULTO'=>'perro-adulto-2kg.jpg','ALI-GATO-ADULTO'=>'gato-adulto-1kg.webp',
         'ALI-CACHORRO'=>'cachorro-1kg.webp','ALI-PREMIOS'=>'premios-perro-150g.webp',
@@ -42,6 +43,7 @@ class LegacyImportService
                         'category_id'=>$category->id,'name'=>$row->nombre,'slug'=>Str::slug($row->nombre).'-'.Str::lower($row->sku),
                         'description'=>$row->descripcion,'price_cents'=>Money::cents((string)$row->precio),'stock'=>(int)$row->stock,
                         'is_active'=>(bool)$row->activo,'image_path'=>isset(self::IMAGES[$row->sku])?'assets/productos/'.self::IMAGES[$row->sku]:null,
+                        'tax_rate_bps'=>in_array($row->sku, self::ZERO_VAT_FOODS, true) ? 0 : null,
                     ]);
                     $productMap[$row->id_producto]=$product;
                     if ($product->wasRecentlyCreated) { $this->initial($product,'Existencias trasladadas de la tienda anterior.'); }
@@ -136,7 +138,7 @@ class LegacyImportService
             ['Accesorios','ACC-JUGUETE','Pelota de juego','Pelota azul con relieve hexagonal. Venta por una pelota; imagen referencial.',575,35],
         ];
         foreach ($rows as [$category,$sku,$name,$description,$price,$stock]) {
-            $p=Product::withTrashed()->firstOrCreate(['sku'=>$sku],['category_id'=>$categories[$category]->id,'name'=>$name,'slug'=>Str::slug($name).'-'.Str::lower($sku),'description'=>$description,'price_cents'=>$price,'stock'=>$stock,'is_active'=>true,'image_path'=>'assets/productos/'.self::IMAGES[$sku]]);
+            $p=Product::withTrashed()->firstOrCreate(['sku'=>$sku],['category_id'=>$categories[$category]->id,'name'=>$name,'slug'=>Str::slug($name).'-'.Str::lower($sku),'description'=>$description,'price_cents'=>$price,'stock'=>$stock,'is_active'=>true,'image_path'=>'assets/productos/'.self::IMAGES[$sku], 'tax_rate_bps'=>in_array($sku, self::ZERO_VAT_FOODS, true) ? 0 : null]);
             if ($p->wasRecentlyCreated) { $this->initial($p,'Existencia inicial del catálogo.'); }
         }
     }

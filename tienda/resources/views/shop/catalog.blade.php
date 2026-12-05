@@ -24,7 +24,7 @@
                 @else<div class="empty-state"><span class="empty-icon">@include('shop.partials.icon', ['name' => 'search'])</span><h3>No encontramos productos con esos filtros</h3><p>Prueba otro nombre o explora el catálogo completo.</p><a href="{{ route('catalog') }}" class="button button-primary">Ver todos los productos</a></div>@endif
             </div>
         </div>
-        <p class="catalog-disclaimer">Precios en USD por la presentación indicada. Fotografías referenciales. La disponibilidad se confirma al registrar el pedido. Los pagos de esta tienda se realizan en modo de prueba.</p>
+        <p class="catalog-disclaimer">Precios base en USD por la presentación indicada. Cada producto muestra su tarifa de IVA; el impuesto y la entrega se desglosan antes de confirmar. Fotografías referenciales. La disponibilidad se comprueba al registrar el pedido. Pago simulado, sin cobros bancarios.</p>
     </section>
 </div>
 @endsection

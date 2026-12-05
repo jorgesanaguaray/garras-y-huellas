@@ -644,3 +644,47 @@ form { margin: 0; }
     .cart-item-controls { gap: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.product-tax-note { font-size: 13px; color: var(--muted); margin: -8px 0 18px; }
+.product-price { flex-wrap: wrap; }
+.product-price small { line-height: 1.5; }
+.summary-values dt small { display: block; color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 4px; }
+.summary-values dd { text-align: right; }
+.pickup-instructions { border: 1px solid var(--line); background: var(--soft); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+.pickup-instructions strong { font-size: 14px; }
+.pickup-instructions p { font-size: 12px; line-height: 1.8; margin-top: 6px; }
+.form-section .form-field label small { font-weight: 400; color: var(--muted); }
+.form-section .small-note { margin-bottom: 20px; }
+.order-heading-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex-wrap: wrap; }
+.receipt-delivery-notes { margin-top: 25px; border-top: 1px solid var(--line); padding-top: 22px; }
+.receipt-delivery-notes h3 { font-size: 15px; margin-bottom: 10px; }
+.receipt-delivery-notes p { font-size: 13px; }
+.receipt-legal-note { border-top: 1px solid var(--line); margin-top: 25px; padding-top: 15px; font-size: 11px; color: var(--muted); }
+.print-only { display: none; }
+@media (max-width: 620px) {
+    .order-heading-actions { justify-content: flex-start; }
+    .checkout-submit { flex-wrap: wrap; line-height: 1.6; }
+}
+@media print {
+    @page { margin: 15mm; }
+    body { background: white; color: #111; font-size: 11pt; }
+    .announcement, .store-header, .store-footer, .skip-link, .back-link, .order-progress, .order-side, .print-order { display: none !important; }
+    .print-only { display: block; }
+    .print-store-heading { border-bottom: 1px solid #777; padding-bottom: 12px; margin-bottom: 18px; }
+    .print-store-heading strong { font-size: 20pt; }
+    .print-store-heading p { font-size: 11pt; margin-top: 5px; }
+    .store-main { padding: 0; }
+    .container { width: 100%; margin: 0; }
+    .page-heading { margin: 18px 0; }
+    .page-heading h1 { font-size: 19pt; }
+    .order-detail-layout { display: block; }
+    .order-receipt { border: 0; box-shadow: none; padding: 0; }
+    .receipt-heading { margin-bottom: 15px; }
+    .receipt-heading h2 { font-size: 15pt; }
+    .table-scroll { overflow: visible; }
+    .receipt-table { min-width: 0; width: 100%; }
+    .receipt-table th, .receipt-table td { font-size: 10pt; padding: 10px 5px; }
+    .receipt-table tr, .receipt-contact, .receipt-delivery-notes, .receipt-totals { break-inside: avoid; }
+    .receipt-legal-note { font-size: 9pt; color: #333; }
+    .summary-values dd, .summary-values dt { color: #111; }
+}

@@ -18,6 +18,20 @@ Los correos están desactivados por decisión del propietario. Se puede comprar 
 6. **Pagos de prueba, Correos y Actividad:** revisa resultados y acciones sin consultar código ni tablas de MySQL.
 7. **Configuración de la tienda:** edita textos comerciales, contacto, misión, visión y logotipo.
 
+### IVA y entrega
+
+En **Mi tienda** configura la tarifa general del IVA, las modalidades de entrega y sus tarifas. La configuración inicial ofrece retiro gratis, envío local de USD 3 y envío nacional de USD 5. Puedes desactivar modalidades y editar los plazos estimados. El umbral opcional para envío gratis está desactivado inicialmente; si lo configuras, se compara con el subtotal de productos sin IVA.
+
+En **Productos**, el precio es la base sin IVA. El selector de IVA permite usar la tarifa general de la tienda o una tarifa específica del artículo. El catálogo informa si se añade IVA o si el producto tiene tarifa 0%. Los tres alimentos balanceados iniciales (perro adulto, gato adulto y cachorro) se configuran con 0%; los otros artículos heredan inicialmente la tarifa general de 15%. La tarifa de cada producto se puede cambiar desde el panel.
+
+La compra muestra el subtotal, las bases por tarifa, el IVA, el costo final de entrega y el total antes de confirmar. El IVA se redondea a centavos por línea de producto. La tarifa de entrega se usa como importe final y no se vuelve a incrementar con IVA. Por ejemplo: alimento de USD 18,50 con IVA 0% y pelota de USD 5,75 con IVA 15%, más envío nacional de USD 5, dan subtotal USD 24,25, IVA USD 0,86 y total USD 30,11.
+
+El cliente elige retiro, envío local o envío nacional. Los envíos requieren dirección, ciudad y provincia; puede añadir instrucciones de entrega. Los plazos son estimados de la tienda, no un seguimiento de transportista. Los importes se recalculan en el servidor; si cambian después de abrir la compra, el cliente debe revisar y volver a confirmar el total actualizado.
+
+Cada pedido conserva los precios, tarifas e importes con los que se confirmó. Los pedidos anteriores a esta mejora mantienen sus totales y muestran que el IVA no fue desglosado. La constancia imprimible y el detalle del panel utilizan esos importes guardados; no son una factura electrónica del SRI. Los correos permanecen desactivados.
+
+Referencias de la configuración inicial: [SRI, alimentos nutricionales para mascotas con IVA 0%](https://www.sri.gob.ec/detalle-noticias?idnoticia=1125&marquesina=1) y [SRI, circular sobre la tarifa general de 15%](https://www.sri.gob.ec/o/sri-portlet-biblioteca-alfresco-internet/descargar?id=236482f4-6125-42fd-b073-62c99d08233d&nombre=NAC-DGECCGC25-00000006.pdf).
+
 Las categorías desactivadas ocultan sus productos. Editar el precio o nombre de un producto no modifica pedidos anteriores. «Catálogo» es el nombre de la página pública que reúne todos los productos; no es un nivel adicional que debas administrar.
 
 ## Compra de demostración

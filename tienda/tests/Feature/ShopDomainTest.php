@@ -34,7 +34,9 @@ class ShopDomainTest extends TestCase
         config(['shop.mail_enabled'=>false]);
         $u=$this->customer(); $p=$this->product();
         $order=$this->place($u,$p);
-        $this->assertSame(5550,$order->total_cents);
+        $this->assertSame(5550,$order->subtotal_cents);
+        $this->assertSame(833,$order->tax_cents);
+        $this->assertSame(6383,$order->total_cents);
         $this->assertSame(7,$p->fresh()->stock);
         $this->assertSame(1,InventoryMovement::where('type','sale')->count());
         $this->assertSame('4242',$order->payment_last_four);

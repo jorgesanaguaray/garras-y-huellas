@@ -1,7 +1,7 @@
 <?php
 namespace App\Services;
 
-use App\Models\{AuditEvent, InventoryMovement, Order, PaymentAttempt, Product, User};
+use App\Models\{AuditEvent, InventoryMovement, Order, PaymentAttempt, Product, StoreSetting, User};
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 class CheckoutService
 {
     /** All totals are read from locked database products, never from client prices. */
-    public function checkout(User $user, array $quantities, array $contact, array $card, string $key): Order
+    public function checkout(User $user, array $quantities, array $contact, array $card, string $key, array $delivery = []): Order
     {
         if (!$user->is_active) { abort(403); }
         if (config('shop.require_email_verification', false) && !$user->hasVerifiedEmail()) {
@@ -32,6 +32,31 @@ class CheckoutService
             $normalized[(int) $id] = (int) $quantity;
         }
         ksort($normalized, SORT_NUMERIC);
+        $delivery = array_map(fn ($value) => is_string($value) ? trim($value) : $value, [
+            'shipping_method' => $delivery['shipping_method'] ?? 'pickup',
+            'shipping_city' => $delivery['shipping_city'] ?? null,
+            'shipping_province' => $delivery['shipping_province'] ?? null,
+            'delivery_notes' => $delivery['delivery_notes'] ?? null,
+            'quote_fingerprint' => $delivery['quote_fingerprint'] ?? null,
+        ]);
+        $delivery = Validator::make($delivery, [
+            'shipping_method' => ['required', 'string', 'in:pickup,local,national'],
+            'shipping_city' => ['nullable', 'required_unless:shipping_method,pickup', 'string', 'min:2', 'max:120'],
+            'shipping_province' => ['nullable', 'required_unless:shipping_method,pickup', 'string', 'min:2', 'max:120'],
+            'delivery_notes' => ['nullable', 'string', 'max:1000'],
+            'quote_fingerprint' => ['nullable', 'string', 'regex:/^[a-f0-9]{64}$/D'],
+        ], [
+            'shipping_city.required_unless' => 'Escribe la ciudad de entrega.',
+            'shipping_province.required_unless' => 'Escribe la provincia de entrega.',
+        ])->validate();
+        if ($delivery['shipping_method'] === 'pickup') {
+            $delivery['shipping_city'] = $delivery['shipping_province'] = null;
+            $contact['address'] = 'Retiro en tienda';
+        } else {
+            $delivery['shipping_city'] = trim($delivery['shipping_city']);
+            $delivery['shipping_province'] = trim($delivery['shipping_province']);
+        }
+        $delivery['delivery_notes'] = isset($delivery['delivery_notes']) ? trim($delivery['delivery_notes']) : null;
         $contact = [
             'name'=>trim($contact['name'] ?? $contact['customer_name'] ?? ''),
             'email'=>mb_strtolower(trim($contact['email'] ?? $contact['customer_email'] ?? $user->email)),
@@ -59,7 +84,7 @@ class CheckoutService
             throw ValidationException::withMessages(['card.expiry'=>'La fecha de vencimiento debe ser actual o futura.']);
         }
         try {
-            $result = DB::transaction(function () use ($user,$normalized,$contact,$cardNumber,$key) {
+            $result = DB::transaction(function () use ($user,$normalized,$contact,$cardNumber,$key,$delivery) {
                 // Serializes simultaneous checkouts for the same customer, including duplicate requests.
                 $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
                 if (!$lockedUser->is_active) { abort(403); }
@@ -69,7 +94,7 @@ class CheckoutService
                 if ($products->count() !== count($normalized)) {
                     throw ValidationException::withMessages(['cart'=>'Un producto ya no está disponible. Revisa el carrito.']);
                 }
-                $total=0;
+                $pricingItems = [];
                 foreach ($normalized as $id=>$quantity) {
                     $product=$products[$id];
                     $category=$product->category;
@@ -79,9 +104,15 @@ class CheckoutService
                     if ($quantity > $product->stock) {
                         throw ValidationException::withMessages(['cart'=>'Solo quedan '.$product->stock.' unidades de «'.$product->name.'».']);
                     }
-                    $total += $product->price_cents*$quantity;
-                    if ($total > 999999999) { throw ValidationException::withMessages(['cart'=>'El importe excede el máximo permitido por pedido.']); }
+                    $pricingItems[] = ['product' => $product, 'quantity' => $quantity];
                 }
+                // A shared settings lock allows parallel purchases while preventing mid-quote tariff edits.
+                $settings = StoreSetting::query()->whereKey(1)->sharedLock()->first() ?? StoreSetting::current();
+                $quote = app(PricingService::class)->quote($pricingItems, $delivery['shipping_method'], $settings);
+                if ($delivery['quote_fingerprint'] && ! hash_equals($quote['fingerprint'], $delivery['quote_fingerprint'])) {
+                    throw ValidationException::withMessages(['quote_fingerprint' => 'Los precios, el IVA o la entrega cambiaron. Revisa el total actualizado antes de volver a confirmar.']);
+                }
+                $total = $quote['total_cents'];
                 if ($cardNumber === '4000000000000002') {
                     PaymentAttempt::create(['user_id'=>$user->id,'checkout_key'=>$key,'card_last_four'=>'0002','status'=>'declined','reason'=>'Rechazo simulado de la tarjeta de prueba.','amount_cents'=>$total]);
                     return null;
@@ -90,12 +121,17 @@ class CheckoutService
                     'user_id'=>$user->id,'number'=>'GH-'.now()->format('ymd').'-'.strtoupper(bin2hex(random_bytes(5))),
                     'checkout_key'=>$key,'customer_name'=>$contact['name'],'customer_email'=>$user->email,
                     'customer_phone'=>$contact['phone'],'shipping_address'=>$contact['address'],
-                    'subtotal_cents'=>$total,'shipping_cents'=>0,'total_cents'=>$total,'status'=>'confirmed',
+                    'subtotal_cents'=>$quote['subtotal_cents'],'tax_cents'=>$quote['tax_cents'],
+                    'tax_breakdown'=>$quote['tax_breakdown'],'shipping_cents'=>$quote['shipping_cents'],
+                    'total_cents'=>$total,'pricing_version'=>2,'status'=>'confirmed',
+                    'shipping_method'=>$quote['shipping_method'],'shipping_label'=>$quote['shipping_label'],
+                    'shipping_city'=>$delivery['shipping_city'],'shipping_province'=>$delivery['shipping_province'],
+                    'delivery_notes'=>$delivery['delivery_notes'],'delivery_estimate'=>$quote['delivery_estimate'],
                     'payment_status'=>'approved','payment_last_four'=>'4242','confirmed_at'=>now(),
                 ]);
                 foreach ($normalized as $id=>$quantity) {
                     $product=$products[$id]; $before=$product->stock;
-                    $order->items()->create(['product_id'=>$id,'product_name'=>$product->name,'sku'=>$product->sku,'unit_price_cents'=>$product->price_cents,'quantity'=>$quantity,'line_total_cents'=>$product->price_cents*$quantity]);
+                    $order->items()->create(['product_id'=>$id,'product_name'=>$product->name,'sku'=>$product->sku,'unit_price_cents'=>$product->price_cents,'quantity'=>$quantity,'line_total_cents'=>$product->price_cents*$quantity] + $quote['lines'][$id]);
                     $product->stock=$before-$quantity; $product->save();
                     InventoryMovement::create(['product_id'=>$id,'user_id'=>$user->id,'order_id'=>$order->id,'type'=>'sale','before_stock'=>$before,'quantity'=>-$quantity,'after_stock'=>$product->stock,'reason'=>'Compra '.$order->number.' con pago simulado.']);
                 }

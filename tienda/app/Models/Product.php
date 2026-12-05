@@ -11,7 +11,7 @@ class Product extends Model
 {
     use SoftDeletes;
     protected $guarded = ['id'];
-    protected function casts(): array { return ['is_active'=>'boolean','price_cents'=>'integer','stock'=>'integer','low_stock_threshold'=>'integer']; }
+    protected function casts(): array { return ['is_active'=>'boolean','price_cents'=>'integer','stock'=>'integer','low_stock_threshold'=>'integer','tax_rate_bps'=>'integer']; }
     public function category(): BelongsTo { return $this->belongsTo(Category::class); }
     public function inventoryMovements(): HasMany { return $this->hasMany(InventoryMovement::class); }
     public function orderItems(): HasMany { return $this->hasMany(OrderItem::class); }
@@ -28,4 +28,22 @@ class Product extends Model
             : Storage::disk('public')->url($this->image_path);
     }
     public function getImageUrlAttribute(): string { return $this->imageUrl(); }
+
+    public function effectiveTaxRateBps(?StoreSetting $settings = null): int
+    {
+        return $this->tax_rate_bps ?? ($settings ?? StoreSetting::current())->tax_rate_bps ?? 1500;
+    }
+
+    public function taxLabel(?StoreSetting $settings = null): string
+    {
+        $rate = $this->effectiveTaxRateBps($settings);
+        $fraction = $rate % 100;
+        $percentage = (string) intdiv($rate, 100).($fraction ? ','.rtrim(str_pad((string) $fraction, 2, '0', STR_PAD_LEFT), '0') : '');
+        return ($rate > 0 ? '+ ' : '').'IVA '.$percentage.'%';
+    }
+
+    public function getTaxRateLabelAttribute(): string
+    {
+        return str_replace('+ ', '', $this->taxLabel()).($this->tax_rate_bps === null ? ' · general' : '');
+    }
 }

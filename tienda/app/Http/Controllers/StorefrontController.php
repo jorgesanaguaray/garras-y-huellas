@@ -10,6 +10,7 @@ use App\Models\StoreSetting;
 use App\Rules\PasswordByteLength;
 use App\Services\CheckoutService;
 use App\Services\OrderService;
+use App\Services\PricingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -46,6 +47,7 @@ class StorefrontController extends Controller
             'products' => $products->paginate(12)->appends($filters),
             'categories' => Category::query()->where('is_active', true)->orderBy('name')->get(),
             'filters' => $filters,
+            'storeSettings' => StoreSetting::current(),
         ]);
     }
 
@@ -54,7 +56,7 @@ class StorefrontController extends Controller
         abort_unless($this->availableProducts()->whereKey($product->id)->exists(), 404);
         $product->load('category');
         $related = $this->availableProducts()->where('category_id', $product->category_id)->whereKeyNot($product->id)->limit(4)->get();
-        return view('shop.product', compact('product', 'related'));
+        return view('shop.product', compact('product', 'related') + ['storeSettings' => StoreSetting::current()]);
     }
 
     public function about(): View
@@ -109,7 +111,9 @@ class StorefrontController extends Controller
             return redirect()->route('cart')->with('status', 'Agrega algún producto antes de continuar.');
         }
         if (! $cart['canCheckout']) {
-            return redirect()->route('cart')->withErrors(['cart' => 'Revisa los artículos sin disponibilidad antes de continuar.']);
+            return redirect()->route('cart')->withErrors(['cart' => $cart['quote'] === null
+                ? ($cart['quoteError'] ?: 'No hay métodos de entrega disponibles. Consulta con la tienda.')
+                : 'Revisa los artículos sin disponibilidad antes de continuar.']);
         }
         $sessionKey = $this->checkoutSessionKey($request);
         $checkoutKey = $request->session()->get($sessionKey);
@@ -135,7 +139,12 @@ class StorefrontController extends Controller
         $validator = Validator::make($request->all(), [
             'customer_name' => ['required', 'string', 'min:2', 'max:150'],
             'customer_phone' => ['required', 'string', 'max:30', 'regex:/^[+0-9 ()-]{7,30}$/'],
-            'shipping_address' => ['required', 'string', 'min:8', 'max:500'],
+            'shipping_method' => ['required', 'in:pickup,local,national'],
+            'shipping_address' => ['exclude_if:shipping_method,pickup', 'nullable', 'required_unless:shipping_method,pickup', 'string', 'min:8', 'max:500'],
+            'shipping_city' => ['exclude_if:shipping_method,pickup', 'nullable', 'required_unless:shipping_method,pickup', 'string', 'min:2', 'max:120'],
+            'shipping_province' => ['exclude_if:shipping_method,pickup', 'nullable', 'required_unless:shipping_method,pickup', 'string', 'min:2', 'max:120'],
+            'delivery_notes' => ['nullable', 'string', 'max:1000'],
+            'quote_fingerprint' => ['required', 'string', 'regex:/^[a-f0-9]{64}$/D'],
             'card_number' => ['required', 'string', 'max:30'],
             'card_expiry_month' => ['required', 'integer', 'between:1,12'],
             'card_expiry_year' => ['required', 'integer', 'between:2026,2100'],
@@ -156,13 +165,19 @@ class StorefrontController extends Controller
                 'name' => $data['customer_name'],
                 'email' => $request->user()->email,
                 'phone' => $data['customer_phone'],
-                'address' => $data['shipping_address'],
+                'address' => $data['shipping_method'] === 'pickup' ? 'Retiro en tienda' : $data['shipping_address'],
             ], [
                 'number' => $data['card_number'],
                 'expiry_month' => (int) $data['card_expiry_month'],
                 'expiry_year' => (int) $data['card_expiry_year'],
                 'cvv' => $data['card_cvv'],
-            ], $key);
+            ], $key, [
+                'shipping_method' => $data['shipping_method'],
+                'shipping_city' => $data['shipping_city'] ?? null,
+                'shipping_province' => $data['shipping_province'] ?? null,
+                'delivery_notes' => $data['delivery_notes'] ?? null,
+                'quote_fingerprint' => $data['quote_fingerprint'],
+            ]);
         } catch (ValidationException $exception) {
             return back()->withErrors($exception->errors())->withInput($safeInput);
         }
@@ -178,7 +193,7 @@ class StorefrontController extends Controller
     public function order(Request $request, Order $order): View
     {
         $this->ownsOrder($request, $order);
-        return view('shop.order', ['order' => $order->load('items')]);
+        return view('shop.order', ['order' => $order->load('items'), 'storeSettings' => StoreSetting::current()]);
     }
 
     public function cancel(Request $request, Order $order, OrderService $service): RedirectResponse
@@ -265,7 +280,26 @@ class StorefrontController extends Controller
             $canCheckout = $canCheckout && $available;
         }
         $request->session()->put($this->cartSessionKey($request), $quantities);
-        return compact('items', 'subtotalCents', 'unitCount', 'canCheckout');
+        $storeSettings = StoreSetting::current();
+        $pricing = app(PricingService::class);
+        $shippingOptions = $pricing->shippingOptions($storeSettings);
+        $preferredMethod = (string) $request->old('shipping_method', 'pickup');
+        $selectedShippingMethod = isset($shippingOptions[$preferredMethod]) ? $preferredMethod : (array_key_first($shippingOptions) ?? '');
+        $quotes = [];
+        $quoteError = null;
+        if ($items && $shippingOptions) {
+            try {
+                foreach ($shippingOptions as $method => $option) {
+                    $quotes[$method] = $pricing->quote($items, $method, $storeSettings);
+                }
+            } catch (ValidationException $exception) {
+                $quotes = [];
+                $quoteError = collect($exception->errors())->flatten()->first();
+            }
+        }
+        $quote = $quotes[$selectedShippingMethod] ?? null;
+        $canCheckout = $canCheckout && $quote !== null;
+        return compact('items', 'subtotalCents', 'unitCount', 'canCheckout', 'storeSettings', 'shippingOptions', 'selectedShippingMethod', 'quotes', 'quote', 'quoteError');
     }
 
     private function ownsOrder(Request $request, Order $order): void

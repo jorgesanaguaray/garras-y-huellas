@@ -89,8 +89,8 @@ class StorefrontTest extends TestCase
         $user = User::factory()->create();
         $product = $this->product('Producto para rechazo', 4);
         $this->actingAs($user)->post(route('cart.add', $product), ['quantity' => 1]);
-        $this->get(route('checkout'))->assertOk();
-        $payload = $this->checkoutPayload(session('shop.checkout.'.$user->id), '4000000000000002');
+        $checkout = $this->get(route('checkout'))->assertOk();
+        $payload = $this->checkoutPayload(session('shop.checkout.'.$user->id), $checkout->viewData('quote')['fingerprint'], '4000000000000002');
         $this->from(route('checkout'))->post(route('checkout.store'), $payload)
             ->assertRedirect(route('checkout'))->assertSessionHasErrors()
             ->assertSessionMissing('_old_input.card_number')->assertSessionMissing('_old_input.card_cvv');
@@ -105,17 +105,19 @@ class StorefrontTest extends TestCase
         $product = $this->product('Producto de compra única', 6);
         $this->assertNull($product->category->catalog_id);
         $this->actingAs($user)->post(route('cart.add', $product), ['quantity' => 2]);
-        $this->get(route('checkout'))->assertOk();
-        $payload = $this->checkoutPayload(session('shop.checkout.'.$user->id));
+        $checkout = $this->get(route('checkout'))->assertOk();
+        $payload = $this->checkoutPayload(session('shop.checkout.'.$user->id), $checkout->viewData('quote')['fingerprint']);
         $first = $this->post(route('checkout.store'), $payload);
         $order = Order::query()->sole();
         $first->assertRedirect(route('orders.show', $order));
         $this->post(route('checkout.store'), $payload)->assertRedirect(route('orders.show', $order));
         $this->assertSame(1, Order::query()->count());
         $this->assertSame(4, $product->fresh()->stock);
-        $this->assertSame(3700, $order->total_cents);
+        $this->assertSame(3700, $order->subtotal_cents);
+        $this->assertSame(555, $order->tax_cents);
+        $this->assertSame(4255, $order->total_cents);
         $this->assertNull(session('shop.cart.'.$user->id));
-        $this->get(route('orders.show', $order))->assertOk()->assertSee($order->number)->assertSee('$37.00');
+        $this->get(route('orders.show', $order))->assertOk()->assertSee($order->number)->assertSee('$42.55');
     }
 
     public function test_customer_cannot_read_or_cancel_another_accounts_order(): void
@@ -153,8 +155,8 @@ class StorefrontTest extends TestCase
         return Product::create(['category_id' => $category->id, 'name' => $name, 'slug' => $slug, 'sku' => strtoupper($slug), 'description' => 'Descripción del producto de prueba.', 'price_cents' => 1850, 'stock' => $stock, 'is_active' => true, 'low_stock_threshold' => 2, 'image_path' => 'assets/productos/perro-adulto-2kg.jpg']);
     }
 
-    private function checkoutPayload(string $key, string $number = '4242424242424242'): array
+    private function checkoutPayload(string $key, string $fingerprint, string $number = '4242424242424242'): array
     {
-        return ['checkout_key' => $key, 'customer_name' => 'Cliente de prueba', 'customer_phone' => '0990000000', 'shipping_address' => 'Dirección de prueba 123', 'card_number' => $number, 'card_expiry_month' => 12, 'card_expiry_year' => now()->year + 1, 'card_cvv' => '123', 'accept_simulation' => 1];
+        return ['checkout_key' => $key, 'quote_fingerprint' => $fingerprint, 'shipping_method' => 'pickup', 'customer_name' => 'Cliente de prueba', 'customer_phone' => '0990000000', 'card_number' => $number, 'card_expiry_month' => 12, 'card_expiry_year' => now()->year + 1, 'card_cvv' => '123', 'accept_simulation' => 1];
     }
 }

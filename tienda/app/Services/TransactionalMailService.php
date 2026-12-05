@@ -13,8 +13,7 @@ class TransactionalMailService
     public function orderConfirmation(Order $order): void
     {
         $this->record('order_confirmation', $order->customer_email, 'Confirmación del pedido '.$order->number,
-            ['greeting' => $order->customer_name, 'text' => 'Tu pedido se registró correctamente. El pago fue simulado.',
-                'url' => route('orders.show', $order), 'button' => 'Consultar mi pedido', 'order_id' => $order->id],
+            $this->orderPayload($order),
             $order->user_id, $order->id, 'order:'.$order->id);
     }
 
@@ -42,13 +41,31 @@ class TransactionalMailService
             }
             elseif ($delivery->kind === 'order_confirmation' && $delivery->order) {
                 $order = $delivery->order;
-                $delivery->payload = ['greeting' => $order->customer_name, 'text' => 'Tu pedido se registró correctamente. El pago fue simulado.', 'url' => route('orders.show', $order), 'button' => 'Consultar mi pedido', 'order_id' => $order->id];
+                $delivery->payload = $this->orderPayload($order);
             } else return;
         }
         $delivery->status = 'pending';
         $delivery->error = null;
         $delivery->save();
         SendTransactionalEmail::dispatch($delivery->id)->afterCommit();
+    }
+
+    private function orderPayload(Order $order): array
+    {
+        $order->loadMissing('items');
+        return [
+            'greeting' => $order->customer_name, 'text' => 'Tu pedido se registró correctamente. El pago fue simulado.',
+            'url' => route('orders.show', $order), 'button' => 'Consultar mi pedido', 'order_id' => $order->id,
+            'receipt' => [
+                'number' => $order->number,
+                'items' => $order->items->map(fn ($item) => ['name' => $item->product_name, 'quantity' => $item->quantity, 'line_cents' => $item->line_total_cents])->all(),
+                'subtotal_cents' => $order->subtotal_cents,
+                'tax_cents' => (int) $order->pricing_version >= 2 ? (int) $order->tax_cents : null,
+                'shipping_cents' => $order->shipping_cents, 'total_cents' => $order->total_cents,
+                'shipping_label' => $order->shipping_label,
+                'delivery_estimate' => $order->delivery_estimate,
+            ],
+        ];
     }
 
     private function record(string $kind, string $recipient, string $subject, array $payload, ?int $userId = null, ?int $orderId = null, ?string $key = null): void
