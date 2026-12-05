@@ -57,6 +57,21 @@ class CheckoutPresentationTest extends TestCase
         $this->get(route('product.show', $accessory->slug))->assertOk()->assertSee('+ IVA 15%');
     }
 
+    public function test_malformed_delivery_fields_return_validation_errors_without_breaking_checkout(): void
+    {
+        $product = $this->product('INVALID-DELIVERY');
+        $checkout = $this->prepareCheckout($product);
+        $payload = array_replace($this->payload($checkout), [
+            'shipping_method' => ['national'], 'shipping_city' => ['ciudad'], 'customer_name' => ['nombre'],
+        ]);
+        $this->from(route('checkout'))->post(route('checkout.store'), $payload)->assertRedirect(route('checkout'))
+            ->assertSessionHasErrors(['shipping_method', 'shipping_city', 'customer_name'])
+            ->assertSessionMissing('_old_input.shipping_method')->assertSessionMissing('_old_input.card_number');
+        $this->get(route('checkout'))->assertOk()->assertSee('Método de entrega');
+        $this->assertSame(0, Order::count());
+        $this->assertSame(5, $product->fresh()->stock);
+    }
+
     public function test_pickup_succeeds_without_address_and_persists_the_confirmed_total(): void
     {
         $product = $this->product('PICKUP');

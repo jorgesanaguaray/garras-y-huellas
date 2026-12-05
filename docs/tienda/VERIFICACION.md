@@ -26,7 +26,7 @@ Capturas adicionales: [catálogo público](evidencias/catalogo-publico.jpg), [pa
 
 ## Actualización de IVA y entrega
 
-Se verificaron 68 pruebas de la compra ampliada, incluyendo tarifas mixtas de IVA, redondeo entero por línea, métodos de entrega, envío gratis opcional, configuración desde el panel, exportación CSV, importes históricos, rechazo de precios modificados y constancias. Las notificaciones se probaron con correo y colas simulados; el envío real continúa desactivado.
+Se verificaron 69 pruebas de la compra ampliada, incluyendo tarifas mixtas de IVA, redondeo entero por línea, métodos de entrega, envío gratis opcional, configuración desde el panel, exportación CSV, importes históricos, rechazo de precios modificados, datos de entrega malformados y constancias. Las notificaciones se probaron con correo y colas simulados; el envío real continúa desactivado.
 
 En MySQL local se compararon productos, existencias, pedidos, artículos y movimientos antes y después de la migración, sin cambios en sus valores originales. Se asignó IVA 0% a los tres alimentos balanceados identificados; los demás productos usan inicialmente la tarifa general de 15%, editable desde el panel.
 

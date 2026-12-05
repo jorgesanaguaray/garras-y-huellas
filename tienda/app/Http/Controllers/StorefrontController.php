@@ -139,7 +139,7 @@ class StorefrontController extends Controller
         $validator = Validator::make($request->all(), [
             'customer_name' => ['required', 'string', 'min:2', 'max:150'],
             'customer_phone' => ['required', 'string', 'max:30', 'regex:/^[+0-9 ()-]{7,30}$/'],
-            'shipping_method' => ['required', 'in:pickup,local,national'],
+            'shipping_method' => ['required', 'string', 'in:pickup,local,national'],
             'shipping_address' => ['exclude_if:shipping_method,pickup', 'nullable', 'required_unless:shipping_method,pickup', 'string', 'min:8', 'max:500'],
             'shipping_city' => ['exclude_if:shipping_method,pickup', 'nullable', 'required_unless:shipping_method,pickup', 'string', 'min:2', 'max:120'],
             'shipping_province' => ['exclude_if:shipping_method,pickup', 'nullable', 'required_unless:shipping_method,pickup', 'string', 'min:2', 'max:120'],
@@ -155,7 +155,8 @@ class StorefrontController extends Controller
             'customer_phone.regex' => 'Introduce un teléfono de contacto válido.',
             'card_cvv.digits' => 'El código de la tarjeta de prueba debe tener tres dígitos.',
         ]);
-        $safeInput = $request->except(['card_number', 'card_cvv', '_token', 'password', 'password_confirmation']);
+        $safeInput = array_filter($request->except(['card_number', 'card_cvv', '_token', 'password', 'password_confirmation']),
+            fn ($value): bool => is_scalar($value) || $value === null);
         if ($validator->fails()) {
             return back()->withErrors($validator)->withInput($safeInput);
         }
@@ -283,7 +284,8 @@ class StorefrontController extends Controller
         $storeSettings = StoreSetting::current();
         $pricing = app(PricingService::class);
         $shippingOptions = $pricing->shippingOptions($storeSettings);
-        $preferredMethod = (string) $request->old('shipping_method', 'pickup');
+        $preferredInput = $request->old('shipping_method', 'pickup');
+        $preferredMethod = is_string($preferredInput) ? $preferredInput : 'pickup';
         $selectedShippingMethod = isset($shippingOptions[$preferredMethod]) ? $preferredMethod : (array_key_first($shippingOptions) ?? '');
         $quotes = [];
         $quoteError = null;
