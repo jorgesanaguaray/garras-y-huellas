@@ -12,7 +12,7 @@
     <title>@yield('title', 'Tienda para mascotas') · {{ $storeName }}</title>
     <meta name="description" content="Alimentos y accesorios para perros y gatos. Explora el catálogo de {{ $storeName }}, organiza tu carrito y consulta tus pedidos.">
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets/favicon.svg') }}">
-    <link rel="stylesheet" href="{{ asset('css/shop.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/shop.css') }}?v={{ filemtime(public_path('css/shop.css')) }}">
     @stack('head')
 </head>
 <body>
@@ -36,7 +36,7 @@
             </form>
             <div class="header-actions">
                 <a class="account-link" href="{{ route('profile') }}">@include('shop.partials.icon', ['name' => 'user'])<span><small>Hola, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</small><strong>Mi cuenta</strong></span></a>
-                <a class="cart-link" href="{{ route('cart') }}" aria-label="Carrito, {{ $cartCount }} {{ $cartCount === 1 ? 'unidad' : 'unidades' }}">@include('shop.partials.icon', ['name' => 'cart'])<span class="cart-badge">{{ $cartCount }}</span><strong>Carrito</strong></a>
+                <a class="cart-link" data-cart-link href="{{ route('cart') }}" aria-label="Carrito, {{ $cartCount }} {{ $cartCount === 1 ? 'unidad' : 'unidades' }}">@include('shop.partials.icon', ['name' => 'cart'])<span class="cart-badge" data-cart-count>{{ $cartCount }}</span><strong>Carrito</strong></a>
             </div>
         @else
             <div class="guest-header-note">@include('shop.partials.icon', ['name' => 'heart']) Un lugar para cuidar de ellos</div>
@@ -72,6 +72,10 @@
     </div>
     <div class="container footer-bottom"><span>© {{ now()->year }} {{ $storeName }}.</span><span>Pago simulado · Sin cobros bancarios</span>@auth<form method="post" action="{{ route('logout') }}">@csrf<button class="text-button">Cerrar sesión @include('shop.partials.icon', ['name' => 'logout'])</button></form>@endauth</div>
 </footer>
+@auth
+    <div class="cart-toast" data-cart-notice data-cart-state-url="{{ route('cart.state') }}" hidden role="status" aria-live="polite" aria-atomic="true"><div><span data-cart-notice-message></span><button type="button" class="cart-retry" data-cart-retry hidden>Revisar carrito</button></div><button type="button" data-cart-notice-close aria-label="Cerrar aviso">×</button></div>
+    <script src="{{ asset('js/cart.js') }}?v={{ filemtime(public_path('js/cart.js')) }}" defer></script>
+@endauth
 @stack('scripts')
 </body>
 </html>

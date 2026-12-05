@@ -1,0 +1,447 @@
+(() => {
+    'use strict';
+
+    const notice = document.querySelector('[data-cart-notice]');
+    if (!notice || !window.fetch || !window.FormData) return;
+
+    const rowStates = new Map();
+    const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    let queue = Promise.resolve();
+    let pending = 0;
+    let noticeTimer;
+    let requestVersion = 0;
+    let appliedVersion = 0;
+    let reconcileQueued = false;
+    let reconcileNeeded = false;
+    let unsynchronized = false;
+
+    function notify(message, error = false) {
+        clearTimeout(noticeTimer);
+        notice.querySelector('[data-cart-notice-message]').textContent = message;
+        notice.classList.toggle('is-error', error);
+        notice.hidden = false;
+        notice.querySelector('[data-cart-retry]').hidden = !unsynchronized;
+        if (!unsynchronized) noticeTimer = setTimeout(() => { notice.hidden = true; }, error ? 10000 : 5000);
+    }
+
+    function row(id) {
+        return document.querySelector(`[data-cart-row="${id}"]`);
+    }
+
+    function stateFor(input) {
+        const id = input.form.dataset.productId;
+        if (!rowStates.has(id)) {
+            rowStates.set(id, { id, confirmed: Number(input.value), revision: 0, dirty: false, queued: false, removing: false, timer: null });
+        }
+        return rowStates.get(id);
+    }
+
+    function initialiseRows() {
+        document.querySelectorAll('[data-cart-quantity]').forEach(stateFor);
+        document.querySelectorAll('.quantity-picker input').forEach(updateStepper);
+    }
+
+    function updateStepper(input) {
+        const picker = input.closest('.quantity-picker');
+        if (!picker) return;
+        const value = Number(input.value);
+        picker.querySelectorAll('[data-quantity-step]').forEach(button => {
+            button.disabled = input.disabled || (Number(button.dataset.quantityStep) < 0 ? value <= Number(input.min || 1) : value >= Number(input.max || 999));
+        });
+    }
+
+    function quantityError(input) {
+        const minimum = Number(input.min || 1);
+        const maximum = Number(input.max || 999);
+        const value = Number(input.value);
+        if (!/^\d+$/.test(input.value) || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
+            return `Elige una cantidad entera entre ${minimum} y ${maximum}.`;
+        }
+        return '';
+    }
+
+    function fieldError(input, message) {
+        const output = input.form.querySelector('[data-cart-field-error]');
+        input.toggleAttribute('aria-invalid', Boolean(message));
+        if (message) input.setAttribute('aria-invalid', 'true');
+        if (output) {
+            output.textContent = message;
+            output.hidden = !message;
+        }
+    }
+
+    function rowStatus(id, message) {
+        const output = row(id)?.querySelector('[data-cart-row-status]');
+        if (output) output.textContent = message;
+    }
+
+    function updateBusy() {
+        const busy = unsynchronized || pending > 0 || [...rowStates.values()].some(state => state.dirty || state.queued || state.removing);
+        document.querySelectorAll('[data-cart-checkout], [data-cart-link]').forEach(link => {
+            link.classList.toggle('is-disabled', busy);
+            link.setAttribute('aria-disabled', String(busy));
+            if (busy) link.setAttribute('tabindex', '-1');
+            else link.removeAttribute('tabindex');
+        });
+        const status = document.querySelector('[data-cart-sync-status]');
+        if (status) {
+            status.textContent = unsynchronized
+                ? 'No pudimos comprobar tu carrito. Pulsa «Revisar carrito» en el aviso o recarga la página antes de continuar.'
+                : busy ? 'Guardando los cambios antes de continuar…' : '';
+            status.classList.toggle('is-pending', busy);
+        }
+        notice.querySelector('[data-cart-retry]').disabled = pending > 0;
+        if (!busy && reconcileNeeded && !reconcileQueued) setTimeout(() => reconcile(), 0);
+    }
+
+    // All writes share one queue. A second click cannot overwrite an earlier session write.
+    function enqueue(task) {
+        pending += 1;
+        updateBusy();
+        const operation = queue.then(task);
+        queue = operation.catch(() => {}).finally(() => {
+            pending -= 1;
+            updateBusy();
+            if (reconcileNeeded && !pending && ![...rowStates.values()].some(state => state.dirty || state.queued || state.removing)) reconcile();
+        });
+        return operation;
+    }
+
+    async function request(url, body = null) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 20000);
+        const version = ++requestVersion;
+        try {
+            const response = await fetch(url, {
+                method: body ? 'POST' : 'GET',
+                body,
+                credentials: 'same-origin',
+                cache: 'no-store',
+                signal: controller.signal,
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+            });
+            if (response.status === 419) {
+                throw Object.assign(new Error('Tu sesión de seguridad venció. Recarga la página antes de volver a intentarlo.'), { status: 419 });
+            }
+            const isJson = response.headers.get('content-type')?.includes('application/json');
+            const data = isJson ? await response.json() : null;
+            if (response.redirected || response.status === 401 || response.status === 403) {
+                throw Object.assign(new Error(data?.message || 'Tu sesión ha terminado o no tiene acceso. Vuelve a iniciar sesión para continuar.'), { status: response.status === 403 ? 403 : 401 });
+            }
+            if (!response.ok) {
+                const message = response.status === 422
+                    ? (data?.errors?.quantity?.[0] || data?.message || 'Revisa la cantidad y la disponibilidad del producto.')
+                    : response.status === 429
+                        ? 'Has hecho varios cambios seguidos. Espera unos segundos y vuelve a intentarlo.'
+                        : 'No pudimos guardar el cambio. Revisa tu carrito antes de intentarlo otra vez.';
+                throw Object.assign(new Error(message), { status: response.status, errors: data?.errors, uncertain: response.status >= 500 });
+            }
+            if (!data || !Array.isArray(data.lines)) {
+                throw Object.assign(new Error('No pudimos confirmar el cambio. Recarga la página para revisar tu carrito.'), { uncertain: true });
+            }
+            return { data, version };
+        } catch (error) {
+            if (error.status || error.uncertain) throw error;
+            throw Object.assign(new Error('Se interrumpió la conexión. Revisaremos tu carrito; no repitas la acción hasta comprobarlo.'), { uncertain: true });
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
+
+    function applyPayload(result, context = {}) {
+        if (result.version < appliedVersion) return;
+        appliedVersion = result.version;
+        const data = result.data;
+        const count = Number(data.unitCount ?? data.count ?? 0);
+        document.querySelectorAll('[data-cart-count]').forEach(badge => { badge.textContent = count; });
+        document.querySelectorAll('[data-cart-link]').forEach(link => { link.setAttribute('aria-label', `Carrito, ${count} ${count === 1 ? 'unidad' : 'unidades'}`); });
+
+        const content = document.querySelector('[data-cart-content]');
+        if (!content) return;
+        const ids = new Set(data.lines.map(line => String(line.id)));
+        const hasUnknownRows = data.lines.some(line => !row(String(line.id)));
+        // Normal quantity updates preserve the input node, focus and any newer typed value.
+        if ((data.lines.length === 0 || (hasUnknownRows && !content.querySelector('.cart-items'))) && typeof data.cart_html === 'string') {
+            content.innerHTML = data.cart_html;
+            for (const [id, state] of rowStates) {
+                clearTimeout(state.timer);
+                rowStates.delete(id);
+            }
+            initialiseRows();
+        } else {
+            if (hasUnknownRows && typeof data.cart_html === 'string') {
+                const template = document.createElement('template');
+                template.innerHTML = data.cart_html;
+                const list = content.querySelector('.cart-items');
+                for (const line of data.lines) {
+                    if (row(String(line.id))) continue;
+                    const newRow = template.content.querySelector(`[data-cart-row="${line.id}"]`);
+                    if (newRow) list.insertBefore(newRow, list.querySelector('.cart-help'));
+                }
+                initialiseRows();
+            }
+            content.querySelectorAll('[data-cart-row]').forEach(element => {
+                if (!ids.has(element.dataset.cartRow)) {
+                    const state = rowStates.get(element.dataset.cartRow);
+                    if (state) clearTimeout(state.timer);
+                    rowStates.delete(element.dataset.cartRow);
+                    element.remove();
+                }
+            });
+            for (const line of data.lines) {
+                const id = String(line.id);
+                const element = row(id);
+                const input = element?.querySelector('[data-cart-quantity]');
+                if (!input) continue;
+                const state = stateFor(input);
+                const mayReplaceValue = context.resetEdits || (context.id === id
+                    ? state.revision === context.revision
+                    : !state.dirty && !state.queued);
+                state.confirmed = Number(line.quantity);
+                input.max = Math.max(1, Number(line.max_quantity));
+                input.disabled = Number(line.max_quantity) < 1 || state.removing;
+                if (mayReplaceValue) {
+                    input.value = line.quantity;
+                    state.dirty = false;
+                    fieldError(input, '');
+                } else {
+                    state.dirty = input.value !== String(state.confirmed);
+                }
+                updateStepper(input);
+                element.querySelector('[data-cart-line-price]').textContent = currency.format(line.line_cents / 100);
+                element.querySelector('[data-cart-availability]').hidden = Boolean(line.available);
+            }
+            const summary = content.querySelector('[data-cart-summary]');
+            if (summary && typeof data.summary_html === 'string') summary.outerHTML = data.summary_html;
+        }
+        updateBusy();
+    }
+
+    async function recoverState(context = {}) {
+        try {
+            const result = await request(notice.dataset.cartStateUrl);
+            unsynchronized = false;
+            applyPayload(result, context);
+            return true;
+        } catch {
+            unsynchronized = true;
+            updateBusy();
+            return false;
+        }
+    }
+
+    function announceChange() {
+        try { localStorage.setItem('shop-cart-updated', String(Date.now())); } catch { /* Storage can be unavailable in private mode. */ }
+    }
+
+    function restoreQuantity(input, state, message) {
+        input.value = state.confirmed;
+        state.dirty = false;
+        fieldError(input, message);
+        updateStepper(input);
+        rowStatus(state.id, '');
+        updateBusy();
+    }
+
+    function scheduleQuantity(input, delay = 300) {
+        const state = stateFor(input);
+        clearTimeout(state.timer);
+        if (state.removing || !state.dirty || quantityError(input)) return;
+        state.timer = setTimeout(() => saveQuantity(input), delay);
+    }
+
+    function quantityChanged(input, commit = false) {
+        const state = stateFor(input);
+        state.revision += 1;
+        state.dirty = input.value !== String(state.confirmed);
+        clearTimeout(state.timer);
+        const error = quantityError(input);
+        if (error && commit) {
+            restoreQuantity(input, state, error);
+            return;
+        }
+        fieldError(input, '');
+        updateStepper(input);
+        rowStatus(state.id, state.dirty ? 'Pendiente de guardar…' : '');
+        updateBusy();
+        if (!error) scheduleQuantity(input);
+    }
+
+    function saveQuantity(input) {
+        const state = stateFor(input);
+        if (unsynchronized || state.queued || state.removing || !state.dirty || !input.isConnected || quantityError(input)) return;
+        state.queued = true;
+        enqueue(async () => {
+            let revision = state.revision;
+            try {
+                if (unsynchronized || !input.isConnected || state.removing || quantityError(input)) return;
+                const quantity = Number(input.value);
+                if (quantity === state.confirmed) {
+                    state.dirty = false;
+                    return;
+                }
+                revision = state.revision;
+                const body = new FormData(input.form);
+                body.set('quantity', quantity);
+                row(state.id)?.setAttribute('aria-busy', 'true');
+                rowStatus(state.id, 'Actualizando importes…');
+                const result = await request(input.form.action, body);
+                applyPayload(result, { id: state.id, revision });
+                announceChange();
+                if (state.revision === revision) rowStatus(state.id, 'Guardado');
+            } catch (error) {
+                if (error.uncertain || error.status === 422 || error.status === 404) await recoverState();
+                if (input.isConnected && state.revision === revision) restoreQuantity(input, state, error.message);
+                notify(error.message, true);
+            } finally {
+                state.queued = false;
+                row(state.id)?.removeAttribute('aria-busy');
+                if (input.isConnected && state.dirty && !quantityError(input) && !state.removing) scheduleQuantity(input, 0);
+                updateBusy();
+            }
+        });
+    }
+
+    async function addProduct(form) {
+        if (unsynchronized) { notify('Comprueba el carrito con «Revisar carrito» antes de agregar más productos.', true); return; }
+        if (form.dataset.cartPending === 'true') return;
+        if (!form.reportValidity()) return;
+        const body = new FormData(form);
+        const button = form.querySelector('button[type="submit"]');
+        const label = form.querySelector('[data-cart-button-label]');
+        const originalLabel = label?.textContent;
+        const feedback = form.querySelector('[data-cart-feedback]');
+        form.dataset.cartPending = 'true';
+        form.setAttribute('aria-busy', 'true');
+        if (button) button.disabled = true;
+        if (label) label.textContent = 'Agregando…';
+        if (feedback) { feedback.textContent = ''; feedback.classList.remove('is-error'); }
+        enqueue(async () => {
+            try {
+                if (unsynchronized) throw new Error('Comprueba el carrito con «Revisar carrito» antes de agregar más productos.');
+                const result = await request(form.action, body);
+                applyPayload(result);
+                const message = result.data.message || 'Producto agregado. Puedes seguir eligiendo y abrir el carrito cuando estés listo.';
+                if (feedback) feedback.textContent = 'Agregado al carrito';
+                notify(message);
+                announceChange();
+            } catch (error) {
+                const recovered = error.uncertain && await recoverState();
+                const message = recovered ? 'Revisamos el carrito después del problema de conexión. Comprueba las cantidades antes de volver a agregar.' : error.message;
+                if (feedback) { feedback.textContent = message; feedback.classList.add('is-error'); }
+                notify(message, true);
+            } finally {
+                delete form.dataset.cartPending;
+                form.removeAttribute('aria-busy');
+                if (button) button.disabled = false;
+                if (label) label.textContent = originalLabel;
+            }
+        });
+    }
+
+    function removeProduct(form) {
+        if (unsynchronized) { notify('Comprueba el carrito con «Revisar carrito» antes de eliminar productos.', true); return; }
+        const input = row(form.dataset.productId)?.querySelector('[data-cart-quantity]');
+        if (!input) return;
+        const state = stateFor(input);
+        if (state.removing) return;
+        clearTimeout(state.timer);
+        state.removing = true;
+        state.dirty = false;
+        const body = new FormData(form);
+        const controls = [...row(state.id).querySelectorAll('input, button')].map(control => [control, control.disabled]);
+        controls.forEach(([control]) => { control.disabled = true; });
+        row(state.id).setAttribute('aria-busy', 'true');
+        rowStatus(state.id, 'Eliminando…');
+        enqueue(async () => {
+            try {
+                if (unsynchronized) throw new Error('Comprueba el carrito con «Revisar carrito» antes de eliminar productos.');
+                const result = await request(form.action, body);
+                applyPayload(result);
+                notify(result.data.message || 'Producto eliminado del carrito.');
+                announceChange();
+            } catch (error) {
+                if (error.uncertain) await recoverState();
+                notify(error.message, true);
+            } finally {
+                state.removing = false;
+                controls.forEach(([control, disabled]) => { control.disabled = disabled; });
+                if (input.isConnected) {
+                    input.value = state.confirmed;
+                    updateStepper(input);
+                    rowStatus(state.id, '');
+                }
+                row(state.id)?.removeAttribute('aria-busy');
+                updateBusy();
+            }
+        });
+    }
+
+    document.addEventListener('submit', event => {
+        const form = event.target;
+        if (form.matches('[data-cart-add]')) { event.preventDefault(); addProduct(form); }
+        if (form.matches('[data-cart-update]')) {
+            event.preventDefault();
+            const input = form.querySelector('[data-cart-quantity]');
+            quantityChanged(input, true);
+            clearTimeout(stateFor(input).timer);
+            saveQuantity(input);
+        }
+        if (form.matches('[data-cart-remove]')) { event.preventDefault(); removeProduct(form); }
+    });
+
+    document.addEventListener('input', event => {
+        if (event.target.matches('[data-cart-quantity]')) quantityChanged(event.target);
+        else if (event.target.matches('.quantity-picker input')) updateStepper(event.target);
+    });
+    document.addEventListener('change', event => {
+        if (event.target.matches('[data-cart-quantity]')) quantityChanged(event.target, true);
+    });
+    document.addEventListener('focusout', event => {
+        if (event.target.matches('[data-cart-quantity]') && quantityError(event.target)) quantityChanged(event.target, true);
+    });
+    document.addEventListener('click', event => {
+        if (event.target.closest('[data-cart-notice-close]')) notice.hidden = true;
+        if (event.target.closest('[data-cart-retry]')) { reconcile(true); return; }
+        const checkout = event.target.closest('[data-cart-checkout]');
+        const cartLink = event.target.closest('[data-cart-link]');
+        if ((checkout || cartLink)?.getAttribute('aria-disabled') === 'true') {
+            event.preventDefault();
+            notify(unsynchronized
+                ? 'Pulsa «Revisar carrito» para comprobar los cambios guardados antes de continuar.'
+                : 'Estamos guardando tus productos y cantidades. Espera un momento y vuelve a pulsar para continuar.');
+        }
+        const button = event.target.closest('[data-quantity-step]');
+        if (!button || button.disabled) return;
+        const input = button.closest('.quantity-picker').querySelector('input');
+        const next = Math.max(Number(input.min || 1), Math.min(Number(input.max || 999), (Number(input.value) || 1) + Number(button.dataset.quantityStep)));
+        input.value = next;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    function reconcile(force = false) {
+        if (reconcileQueued) { reconcileNeeded = true; return; }
+        if (pending || (!force && [...rowStates.values()].some(state => state.dirty || state.queued || state.removing))) {
+            reconcileNeeded = true;
+            return;
+        }
+        reconcileNeeded = false;
+        reconcileQueued = true;
+        enqueue(async () => {
+            try {
+                const recovered = await recoverState({ resetEdits: unsynchronized });
+                if (!recovered) notify('No pudimos comprobar tu carrito. Revisa tu conexión y pulsa «Revisar carrito» para consultar los cambios guardados.', true);
+                else if (force) { notify('Carrito revisado. Ya puedes continuar.'); announceChange(); }
+            }
+            finally { reconcileQueued = false; }
+        });
+    }
+    window.addEventListener('pageshow', event => { if (event.persisted) reconcile(); });
+    window.addEventListener('storage', event => { if (event.key === 'shop-cart-updated') reconcile(); });
+    initialiseRows();
+    updateBusy();
+})();

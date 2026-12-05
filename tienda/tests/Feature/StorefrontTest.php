@@ -65,7 +65,7 @@ class StorefrontTest extends TestCase
         $alice = User::factory()->create();
         $bob = User::factory()->create();
         $product = $this->product('Artículo exclusivo de Alicia', 8);
-        $this->actingAs($alice)->post(route('cart.add', $product), ['quantity' => 2])->assertRedirect(route('cart'));
+        $this->actingAs($alice)->post(route('cart.add', $product), ['quantity' => 2])->assertRedirect(route('catalog'));
         $this->assertSame(2, session('shop.cart.'.$alice->id)[$product->id]);
         $this->actingAs($bob)->get(route('cart'))->assertOk()->assertDontSee($product->name)->assertSee('Tu carrito está esperando');
         $this->actingAs($alice)->get(route('cart'))->assertOk()->assertSee($product->name);

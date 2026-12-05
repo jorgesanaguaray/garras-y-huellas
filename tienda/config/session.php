@@ -20,6 +20,13 @@ return [
 
     'driver' => env('SESSION_DRIVER', 'database'),
 
+    // Every web response persists the session, including catalog page reads.
+    // Lock them together so another tab cannot overwrite a recent cart change.
+    'block' => true,
+    'block_store' => env('SESSION_BLOCK_STORE'),
+    'block_lock_seconds' => 60,
+    'block_wait_seconds' => 10,
+
     /*
     |--------------------------------------------------------------------------
     | Session Lifetime

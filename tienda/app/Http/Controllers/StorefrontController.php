@@ -11,6 +11,7 @@ use App\Rules\PasswordByteLength;
 use App\Services\CheckoutService;
 use App\Services\OrderService;
 use App\Services\PricingService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -69,39 +70,53 @@ class StorefrontController extends Controller
         return view('shop.cart', $this->cartData($request));
     }
 
-    public function add(Request $request, Product $product): RedirectResponse
+    public function cartState(Request $request): JsonResponse
+    {
+        return $this->cartResponse($request);
+    }
+
+    public function add(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         abort_unless($this->availableProducts()->whereKey($product->id)->exists(), 404);
-        $data = $request->validate(['quantity' => ['required', 'integer', 'min:1', 'max:999']]);
+        $addedQuantity = $this->validatedQuantity($request);
         $cart = $this->quantities($request);
-        $quantity = ($cart[$product->id] ?? 0) + $data['quantity'];
+        $quantity = ($cart[$product->id] ?? 0) + $addedQuantity;
         if ($quantity > min(999, $product->stock)) {
             throw ValidationException::withMessages(['quantity' => 'La cantidad supera las '.$product->stock.' unidades disponibles de '.$product->name.'.']);
         }
         $cart[$product->id] = $quantity;
         $this->saveQuantities($request, $cart);
-        return redirect()->route('cart')->with('status', 'Producto agregado a tu carrito.');
+        $message = 'Producto agregado a tu carrito.';
+        return $request->expectsJson()
+            ? $this->cartResponse($request, $message)
+            : redirect()->to($this->catalogReturnUrl($request))->with('status', $message);
     }
 
-    public function update(Request $request, Product $product): RedirectResponse
+    public function update(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         $cart = $this->quantities($request);
         abort_unless(isset($cart[$product->id]), 404);
-        $data = $request->validate(['quantity' => ['required', 'integer', 'min:1', 'max:999']]);
-        if (! $this->availableProducts()->whereKey($product->id)->exists() || $data['quantity'] > $product->stock) {
+        $quantity = $this->validatedQuantity($request);
+        if (! $this->availableProducts()->whereKey($product->id)->exists() || $quantity > $product->stock) {
             throw ValidationException::withMessages(['quantity' => 'No podemos actualizar esa cantidad. Hay '.$product->stock.' unidades disponibles; también puedes retirar el artículo.']);
         }
-        $cart[$product->id] = $data['quantity'];
+        $cart[$product->id] = $quantity;
         $this->saveQuantities($request, $cart);
-        return redirect()->route('cart')->with('status', 'Cantidad actualizada. El total de tu carrito se ha recalculado.');
+        $message = 'Cantidad actualizada. El total de tu carrito se ha recalculado.';
+        return $request->expectsJson()
+            ? $this->cartResponse($request, $message)
+            : redirect()->route('cart')->with('status', $message);
     }
 
-    public function remove(Request $request, Product $product): RedirectResponse
+    public function remove(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         $cart = $this->quantities($request);
         unset($cart[$product->id]);
         $this->saveQuantities($request, $cart);
-        return redirect()->route('cart')->with('status', 'Retiramos el artículo de tu carrito.');
+        $message = 'Retiramos el artículo de tu carrito.';
+        return $request->expectsJson()
+            ? $this->cartResponse($request, $message)
+            : redirect()->route('cart')->with('status', $message);
     }
 
     public function checkout(Request $request): View|RedirectResponse
@@ -251,7 +266,94 @@ class StorefrontController extends Controller
     private function quantities(Request $request): array
     {
         $cart = $request->session()->get($this->cartSessionKey($request), []);
-        return is_array($cart) ? array_filter($cart, fn ($quantity, $id) => is_numeric($id) && is_int($quantity) && $quantity > 0 && $quantity <= 999, ARRAY_FILTER_USE_BOTH) : [];
+        $quantities = [];
+        if (! is_array($cart)) {
+            return $quantities;
+        }
+        foreach ($cart as $id => $quantity) {
+            $id = $this->positiveInteger($id);
+            $quantity = $this->positiveInteger($quantity, 999);
+            if ($id !== null && $quantity !== null) {
+                $quantities[$id] = $quantity;
+            }
+        }
+        return $quantities;
+    }
+
+    private function positiveInteger(mixed $value, int $maximum = PHP_INT_MAX): ?int
+    {
+        if (! is_int($value) && ! is_string($value)) {
+            return null;
+        }
+        if (! preg_match('/^[0-9]+$/D', (string) $value)) {
+            return null;
+        }
+        $digits = ltrim((string) $value, '0');
+        $limit = (string) $maximum;
+        if ($digits === '' || strlen($digits) > strlen($limit)
+            || (strlen($digits) === strlen($limit) && strcmp($digits, $limit) > 0)) {
+            return null;
+        }
+        return (int) $digits;
+    }
+
+    private function validatedQuantity(Request $request): int
+    {
+        $data = $request->validate(['quantity' => ['required', function (string $attribute, mixed $value, \Closure $fail): void {
+            if ($this->positiveInteger($value, 999) === null) {
+                $fail('Selecciona una cantidad entera entre 1 y 999.');
+            }
+        }]]);
+        return $this->positiveInteger($data['quantity'], 999);
+    }
+
+    private function catalogReturnUrl(Request $request): string
+    {
+        $fallback = route('catalog');
+        $previous = $request->headers->get('referer');
+        if (! is_string($previous)) {
+            return $fallback;
+        }
+        $target = parse_url($previous);
+        $origin = parse_url($fallback);
+        if (! is_array($target) || ! is_array($origin) || isset($target['user']) || isset($target['pass'])
+            || strtolower($target['scheme'] ?? '') !== strtolower($origin['scheme'] ?? '')
+            || strtolower($target['host'] ?? '') !== strtolower($origin['host'] ?? '')
+            || ($target['port'] ?? null) !== ($origin['port'] ?? null)) {
+            return $fallback;
+        }
+        $catalogPath = $origin['path'] ?? '/catalogo';
+        $productPath = rtrim(dirname($catalogPath), '/\\').'/producto/';
+        $path = $target['path'] ?? '';
+        return $path === $catalogPath || str_starts_with($path, $productPath) ? $previous : $fallback;
+    }
+
+    private function cartResponse(Request $request, string $message = ''): JsonResponse
+    {
+        $cart = $this->cartData($request);
+        return response()->json([
+            'count' => $cart['unitCount'],
+            'unitCount' => $cart['unitCount'],
+            'lines' => array_map(fn (array $item): array => [
+                'id' => (int) $item['product']->id,
+                'quantity' => $item['quantity'],
+                'line_cents' => $item['line_cents'],
+                'price_cents' => $item['product']->price_cents,
+                'tax_rate_bps' => $item['product']->effectiveTaxRateBps($cart['storeSettings']),
+                'available' => $item['available'],
+                'max_quantity' => min(999, max(0, $item['product']->stock)),
+            ], $cart['items']),
+            'summary_html' => view('shop.partials.cart-summary', $cart + ['showContinue' => true])->render(),
+            'cart_html' => view('shop.partials.cart-content', $cart)->render(),
+            'message' => $message,
+            'cart_url' => route('cart'),
+            'subtotal_cents' => $cart['subtotalCents'],
+            'tax_cents' => $cart['quote']['tax_cents'] ?? null,
+            'shipping_cents' => $cart['quote']['shipping_cents'] ?? null,
+            'total_cents' => $cart['quote']['total_cents'] ?? null,
+            'can_checkout' => $cart['canCheckout'],
+            'is_empty' => $cart['items'] === [],
+        ])->header('Cache-Control', 'no-store, private');
     }
 
     private function saveQuantities(Request $request, array $cart): void

@@ -1,4 +1,4 @@
-<aside class="order-summary" aria-label="Resumen del pedido">
+<aside class="order-summary" data-cart-summary aria-label="Resumen del pedido">
     <span class="eyebrow">CADA DETALLE CUENTA</span><h2>Resumen del pedido</h2>
     <p class="summary-count">{{ $unitCount }} {{ $unitCount === 1 ? 'unidad seleccionada' : 'unidades seleccionadas' }}</p>
     @if($showItems ?? false)
@@ -26,7 +26,7 @@
         <p class="availability-warning">{{ $quoteError ?: 'No hay métodos de entrega disponibles en este momento. Consulta con la tienda.' }}</p>
     @endif
     @if($showContinue ?? false)
-        @if($canCheckout)<a href="{{ route('checkout') }}" class="button button-primary full-width">Continuar con el pedido @include('shop.partials.icon', ['name' => 'arrow'])</a>@else<p class="availability-warning">Revisa la disponibilidad de los artículos y de la entrega antes de continuar.</p>@endif
+        @if($canCheckout)<a href="{{ route('checkout') }}" data-cart-checkout class="button button-primary full-width">Continuar con el pedido @include('shop.partials.icon', ['name' => 'arrow'])</a>@else<p class="availability-warning">Revisa la disponibilidad de los artículos y de la entrega antes de continuar.</p>@endif
         <a href="{{ route('catalog') }}" class="summary-back">Seguir explorando el catálogo</a>
     @endif
     <div class="simulation-note">@include('shop.partials.icon', ['name' => 'card'])<div><strong>Pago simulado</strong><p>Usa exclusivamente tarjetas de prueba. No se realizan cobros bancarios.</p></div></div>

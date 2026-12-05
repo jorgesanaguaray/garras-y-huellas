@@ -31,3 +31,13 @@ Se verificaron 69 pruebas de la compra ampliada, incluyendo tarifas mixtas de IV
 En MySQL local se compararon productos, existencias, pedidos, artículos y movimientos antes y después de la migración, sin cambios en sus valores originales. Se asignó IVA 0% a los tres alimentos balanceados identificados; los demás productos usan inicialmente la tarifa general de 15%, editable desde el panel.
 
 La prueba de compra local **GH-261205-B237F79EAE** combinó alimento de USD 18,50 con IVA 0% y pelota de USD 5,75 con IVA 15%. El resumen mostró subtotal USD 24,25, IVA USD 0,86 y totales de USD 25,11 con retiro, USD 28,11 con envío local y USD 30,11 con envío nacional. Se confirmó con tarjeta ficticia y se consultó el mismo desglose en el panel administrativo. Al cancelar, se devolvieron las unidades al inventario y se conservaron los importes del pedido.
+
+## Carrito automático
+
+Se corrigió la pérdida de artículos causada por cantidades de formularios guardadas como texto. Las cantidades enteras válidas de sesiones anteriores se recuperan y normalizan. Las operaciones comparten un bloqueo de sesión, incluidas las consultas desde otras pestañas, para evitar que una respuesta guarde un carrito antiguo.
+
+Se aprobaron las 78 pruebas del servidor (768 aserciones) y las dos pruebas adicionales de controles y alternativa sin JavaScript (25 aserciones): 80 pruebas en total. También se comprobó la sintaxis de `cart.js` con Node.
+
+La prueba local en navegador añadió dos alimentos y tres pelotas desde el catálogo sin cambiar de página. El contador mostró cinco unidades. Desde el carrito se cambiaron ambas cantidades a tres y cuatro, respectivamente: las líneas pasaron a USD 55,50 y USD 23,00; el subtotal a USD 78,50, el IVA a USD 3,45 y el total a USD 81,95. Al recargar se conservaron las cantidades. Introducir 99 pelotas mostró una validación y restableció las cuatro confirmadas, sin afectar el alimento. Eliminar la pelota retiró solo esa línea y recalculó el total. No se creó ningún pedido ni se modificaron existencias durante estas comprobaciones.
+
+También se añadió una correa desde el detalle del producto en otra pestaña mientras se editaba el alimento en el carrito. La nueva línea apareció sin recargar ni perder la cantidad editada. Al terminar se retiraron los artículos agregados en esta sesión de prueba; la consola no registró errores.

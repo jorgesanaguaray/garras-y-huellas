@@ -36,7 +36,11 @@ Las categorías desactivadas ocultan sus productos. Editar el precio o nombre de
 
 ## Compra de demostración
 
-Inicia sesión, busca productos, agrega cantidades al carrito y confirma los datos de entrega. Tarjeta ficticia aprobada: **4242 4242 4242 4242**. Tarjeta ficticia rechazada: **4000 0000 0000 0002**. Usa fecha futura y código de tres cifras. Solo se admiten estas tarjetas de prueba; no uses tarjetas bancarias reales.
+Inicia sesión y busca productos. En cada tarjeta del catálogo elige la cantidad y pulsa **Agregar al carrito**; puedes seguir eligiendo otros productos sin salir del catálogo. El contador del icono superior muestra las unidades agregadas. Cuando termines, pulsa ese icono para abrir el carrito.
+
+En el carrito, cambia la cantidad con el campo numérico o los botones de cantidad: se guarda automáticamente y se recalculan el precio de la línea, el subtotal, el IVA y el total. Espera a que termine de guardarse antes de continuar a la compra. Si una cantidad supera las existencias, se muestra el motivo y se conserva la última cantidad confirmada. **Eliminar** retira únicamente ese artículo. Si se pierde la conexión y no se puede confirmar el estado, usa **Revisar carrito** o recarga antes de continuar. Sin JavaScript se mantiene un botón **Actualizar** como alternativa.
+
+Confirma los datos de entrega. Tarjeta ficticia aprobada: **4242 4242 4242 4242**. Tarjeta ficticia rechazada: **4000 0000 0000 0002**. Usa fecha futura y código de tres cifras. Solo se admiten estas tarjetas de prueba; no uses tarjetas bancarias reales.
 
 No existe cobro bancario. Una aprobación guarda el pedido y reduce inventario en una transacción; un rechazo no crea pedido ni reduce stock. Repetir la misma confirmación no duplica la compra. No se conservan el número completo de tarjeta ni el código de seguridad. El cliente consulta sus compras en Mis pedidos.
 
