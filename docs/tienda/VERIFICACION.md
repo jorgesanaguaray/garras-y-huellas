@@ -38,6 +38,8 @@ Se corrigió la pérdida de artículos causada por cantidades de formularios gua
 
 Se aprobaron las 78 pruebas del servidor (768 aserciones) y las dos pruebas adicionales de controles y alternativa sin JavaScript (25 aserciones): 80 pruebas en total. También se comprobó la sintaxis de `cart.js` con Node.
 
+Tres pruebas adicionales de JavaScript ejecutan el archivo real del carrito y comprueban que los avisos entre pestañas consulten únicamente el estado necesario, sin iniciar consultas repetitivas. La prueba concurrente reprodujo el fallo en la revisión anterior y pasó con la corrección.
+
 La prueba local en navegador añadió dos alimentos y tres pelotas desde el catálogo sin cambiar de página. El contador mostró cinco unidades. Desde el carrito se cambiaron ambas cantidades a tres y cuatro, respectivamente: las líneas pasaron a USD 55,50 y USD 23,00; el subtotal a USD 78,50, el IVA a USD 3,45 y el total a USD 81,95. Al recargar se conservaron las cantidades. Introducir 99 pelotas mostró una validación y restableció las cuatro confirmadas, sin afectar el alimento. Eliminar la pelota retiró solo esa línea y recalculó el total. No se creó ningún pedido ni se modificaron existencias durante estas comprobaciones.
 
 También se añadió una correa desde el detalle del producto en otra pestaña mientras se editaba el alimento en el carrito. La nueva línea apareció sin recargar ni perder la cantidad editada. Al terminar se retiraron los artículos agregados en esta sesión de prueba; la consola no registró errores.

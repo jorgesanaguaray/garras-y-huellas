@@ -13,6 +13,7 @@
     let appliedVersion = 0;
     let reconcileQueued = false;
     let reconcileNeeded = false;
+    let reconcileScheduled = false;
     let unsynchronized = false;
 
     function notify(message, error = false) {
@@ -91,7 +92,14 @@
             status.classList.toggle('is-pending', busy);
         }
         notice.querySelector('[data-cart-retry]').disabled = pending > 0;
-        if (!busy && reconcileNeeded && !reconcileQueued) setTimeout(() => reconcile(), 0);
+        if (!busy && reconcileNeeded && !reconcileQueued && !reconcileScheduled) {
+            reconcileScheduled = true;
+            setTimeout(() => {
+                reconcileScheduled = false;
+                if (reconcileNeeded && !reconcileQueued && !pending
+                    && ![...rowStates.values()].some(state => state.dirty || state.queued || state.removing)) reconcile();
+            }, 0);
+        }
     }
 
     // All writes share one queue. A second click cannot overwrite an earlier session write.
@@ -102,7 +110,6 @@
         queue = operation.catch(() => {}).finally(() => {
             pending -= 1;
             updateBusy();
-            if (reconcileNeeded && !pending && ![...rowStates.values()].some(state => state.dirty || state.queued || state.removing)) reconcile();
         });
         return operation;
     }

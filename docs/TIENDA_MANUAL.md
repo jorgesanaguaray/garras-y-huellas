@@ -62,6 +62,8 @@ php artisan serve --host=127.0.0.1 --port=8010
 
 No se requiere Node ni Vite para las vistas actuales. `php artisan test` ejecuta las pruebas con SQLite en memoria sin modificar la información comercial.
 
+Para comprobar también la sincronización del carrito, ejecuta `node --test tests/js/cart.test.cjs` desde `tienda/`. Node solo se utiliza para estas pruebas, no para servir la tienda.
+
 ## Despliegue y persistencia
 
 Railway construye el Dockerfile de la raíz con PHP 8.3 y Apache. Solo publica `tienda/public`. Los archivos PHP originales de la raíz quedan como antecedente y no se sirven en este despliegue.
