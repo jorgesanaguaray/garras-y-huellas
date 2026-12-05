@@ -36,7 +36,9 @@ Las categorías desactivadas ocultan sus productos. Editar el precio o nombre de
 
 ## Compra de demostración
 
-Inicia sesión y busca productos. En cada tarjeta del catálogo elige la cantidad y pulsa **Agregar al carrito**; puedes seguir eligiendo otros productos sin salir del catálogo. El contador del icono superior muestra las unidades agregadas. Cuando termines, pulsa ese icono para abrir el carrito.
+Inicia sesión y busca productos. En cada tarjeta del catálogo elige la cantidad y pulsa **Agregar al carrito**; puedes seguir eligiendo otros productos sin salir del catálogo. Los productos que aún no están añadidos empiezan en **0** y su botón permanece gris y deshabilitado hasta elegir una cantidad válida mayor que cero. El contador del icono superior muestra las unidades agregadas. Cuando termines, pulsa ese icono para abrir el carrito.
+
+Al volver al catálogo o al detalle de un producto, el selector muestra la cantidad guardada en el carrito. Si ya está añadido, pulsa **Actualizar carrito** para guardar la nueva cantidad total; repetir la misma cantidad no la duplica. Elegir 0 en el catálogo deshabilita el botón y no modifica los artículos guardados; para retirar un producto usa **Eliminar** dentro del carrito.
 
 En el carrito, cambia la cantidad con el campo numérico o los botones de cantidad: se guarda automáticamente y se recalculan el precio de la línea, el subtotal, el IVA y el total. Espera a que termine de guardarse antes de continuar a la compra. Si una cantidad supera las existencias, se muestra el motivo y se conserva la última cantidad confirmada. **Eliminar** retira únicamente ese artículo. Si se pierde la conexión y no se puede confirmar el estado, usa **Revisar carrito** o recarga antes de continuar. Sin JavaScript se mantiene un botón **Actualizar** como alternativa.
 

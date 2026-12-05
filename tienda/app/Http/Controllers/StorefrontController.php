@@ -49,15 +49,19 @@ class StorefrontController extends Controller
             'categories' => Category::query()->where('is_active', true)->orderBy('name')->get(),
             'filters' => $filters,
             'storeSettings' => StoreSetting::current(),
+            'cartQuantities' => $this->quantities($request),
         ]);
     }
 
-    public function product(Product $product): View
+    public function product(Request $request, Product $product): View
     {
         abort_unless($this->availableProducts()->whereKey($product->id)->exists(), 404);
         $product->load('category');
         $related = $this->availableProducts()->where('category_id', $product->category_id)->whereKeyNot($product->id)->limit(4)->get();
-        return view('shop.product', compact('product', 'related') + ['storeSettings' => StoreSetting::current()]);
+        return view('shop.product', compact('product', 'related') + [
+            'storeSettings' => StoreSetting::current(),
+            'cartQuantities' => $this->quantities($request),
+        ]);
     }
 
     public function about(): View
@@ -79,14 +83,19 @@ class StorefrontController extends Controller
     {
         abort_unless($this->availableProducts()->whereKey($product->id)->exists(), 404);
         $addedQuantity = $this->validatedQuantity($request);
+        $mode = $request->validate(['quantity_mode' => ['sometimes', 'required', 'string', 'in:total']]);
         $cart = $this->quantities($request);
-        $quantity = ($cart[$product->id] ?? 0) + $addedQuantity;
+        $replaceQuantity = ($mode['quantity_mode'] ?? null) === 'total';
+        $previousQuantity = $cart[$product->id] ?? 0;
+        $quantity = $replaceQuantity ? $addedQuantity : $previousQuantity + $addedQuantity;
         if ($quantity > min(999, $product->stock)) {
             throw ValidationException::withMessages(['quantity' => 'La cantidad supera las '.$product->stock.' unidades disponibles de '.$product->name.'.']);
         }
         $cart[$product->id] = $quantity;
         $this->saveQuantities($request, $cart);
-        $message = 'Producto agregado a tu carrito.';
+        $message = $replaceQuantity && $previousQuantity > 0
+            ? 'Cantidad actualizada en tu carrito.'
+            : 'Producto agregado a tu carrito.';
         return $request->expectsJson()
             ? $this->cartResponse($request, $message)
             : redirect()->to($this->catalogReturnUrl($request))->with('status', $message);

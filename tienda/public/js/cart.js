@@ -5,6 +5,7 @@
     if (!notice || !window.fetch || !window.FormData) return;
 
     const rowStates = new Map();
+    const selectionStates = new Map();
     const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
     let queue = Promise.resolve();
     let pending = 0;
@@ -40,6 +41,47 @@
     function initialiseRows() {
         document.querySelectorAll('[data-cart-quantity]').forEach(stateFor);
         document.querySelectorAll('.quantity-picker input').forEach(updateStepper);
+        document.querySelectorAll('[data-cart-add]').forEach(updateAddControls);
+    }
+
+    function selectionState(form) {
+        if (!selectionStates.has(form)) {
+            selectionStates.set(form, { confirmed: Number(form.dataset.cartConfirmedQuantity || 0), revision: 0, dirty: false });
+        }
+        return selectionStates.get(form);
+    }
+
+    function updateAddControls(form) {
+        const input = form.querySelector('input[name="quantity"]');
+        if (!input) return;
+        const state = selectionState(form);
+        const saving = form.dataset.cartPending === 'true';
+        const button = form.querySelector('button[type="submit"]');
+        if (button) button.disabled = saving || input.disabled || Number(input.value) === 0 || Boolean(quantityError(input));
+        const label = form.querySelector('[data-cart-button-label]');
+        if (label) label.textContent = saving ? 'Guardando…' : input.disabled ? 'Sin existencias' : state.confirmed > 0 ? 'Actualizar carrito' : 'Agregar al carrito';
+        updateStepper(input);
+    }
+
+    function syncSelections(data, context) {
+        const lines = new Map(data.lines.map(line => [String(line.id), line]));
+        document.querySelectorAll('[data-cart-add]').forEach(form => {
+            const input = form.querySelector('input[name="quantity"]');
+            if (!input) return;
+            const state = selectionState(form);
+            const line = lines.get(form.dataset.productId);
+            state.confirmed = Number(line?.quantity || 0);
+            form.dataset.cartConfirmedQuantity = String(state.confirmed);
+            if (line) {
+                input.max = Number(line.max_quantity);
+                input.disabled = Number(line.max_quantity) < 1;
+            }
+            const mayReplaceValue = context.resetEdits || (context.selectionForm === form
+                ? state.revision === context.selectionRevision : !state.dirty);
+            if (mayReplaceValue) input.value = String(state.confirmed);
+            state.dirty = input.value !== String(state.confirmed);
+            updateAddControls(form);
+        });
     }
 
     function updateStepper(input) {
@@ -166,6 +208,7 @@
         const count = Number(data.unitCount ?? data.count ?? 0);
         document.querySelectorAll('[data-cart-count]').forEach(badge => { badge.textContent = count; });
         document.querySelectorAll('[data-cart-link]').forEach(link => { link.setAttribute('aria-label', `Carrito, ${count} ${count === 1 ? 'unidad' : 'unidades'}`); });
+        syncSelections(data, context);
 
         const content = document.querySelector('[data-cart-content]');
         if (!content) return;
@@ -316,36 +359,38 @@
     async function addProduct(form) {
         if (unsynchronized) { notify('Comprueba el carrito con «Revisar carrito» antes de agregar más productos.', true); return; }
         if (form.dataset.cartPending === 'true') return;
+        const input = form.querySelector('input[name="quantity"]');
+        if (!input || input.disabled || Number(input.value) < 1 || quantityError(input)) {
+            updateAddControls(form);
+            return;
+        }
         if (!form.reportValidity()) return;
+        const state = selectionState(form);
+        const selectionRevision = state.revision;
         const body = new FormData(form);
-        const button = form.querySelector('button[type="submit"]');
-        const label = form.querySelector('[data-cart-button-label]');
-        const originalLabel = label?.textContent;
         const feedback = form.querySelector('[data-cart-feedback]');
         form.dataset.cartPending = 'true';
         form.setAttribute('aria-busy', 'true');
-        if (button) button.disabled = true;
-        if (label) label.textContent = 'Agregando…';
+        updateAddControls(form);
         if (feedback) { feedback.textContent = ''; feedback.classList.remove('is-error'); }
         enqueue(async () => {
             try {
                 if (unsynchronized) throw new Error('Comprueba el carrito con «Revisar carrito» antes de agregar más productos.');
                 const result = await request(form.action, body);
-                applyPayload(result);
+                applyPayload(result, { selectionForm: form, selectionRevision });
                 const message = result.data.message || 'Producto agregado. Puedes seguir eligiendo y abrir el carrito cuando estés listo.';
-                if (feedback) feedback.textContent = 'Agregado al carrito';
+                if (feedback) feedback.textContent = `${state.confirmed} ${state.confirmed === 1 ? 'unidad en tu carrito' : 'unidades en tu carrito'}`;
                 notify(message);
                 announceChange();
             } catch (error) {
-                const recovered = error.uncertain && await recoverState();
-                const message = recovered ? 'Revisamos el carrito después del problema de conexión. Comprueba las cantidades antes de volver a agregar.' : error.message;
+                const recovered = (error.uncertain || error.status === 422) && await recoverState();
+                const message = recovered && error.uncertain ? 'Revisamos el carrito después del problema de conexión. Comprueba las cantidades antes de volver a guardar.' : error.message;
                 if (feedback) { feedback.textContent = message; feedback.classList.add('is-error'); }
                 notify(message, true);
             } finally {
                 delete form.dataset.cartPending;
                 form.removeAttribute('aria-busy');
-                if (button) button.disabled = false;
-                if (label) label.textContent = originalLabel;
+                updateAddControls(form);
             }
         });
     }
@@ -403,7 +448,15 @@
 
     document.addEventListener('input', event => {
         if (event.target.matches('[data-cart-quantity]')) quantityChanged(event.target);
-        else if (event.target.matches('.quantity-picker input')) updateStepper(event.target);
+        else if (event.target.matches('.quantity-picker input')) {
+            const form = event.target.form;
+            if (form?.matches('[data-cart-add]')) {
+                const state = selectionState(form);
+                state.revision += 1;
+                state.dirty = event.target.value !== String(state.confirmed);
+                updateAddControls(form);
+            } else updateStepper(event.target);
+        }
     });
     document.addEventListener('change', event => {
         if (event.target.matches('[data-cart-quantity]')) quantityChanged(event.target, true);
@@ -425,7 +478,9 @@
         const button = event.target.closest('[data-quantity-step]');
         if (!button || button.disabled) return;
         const input = button.closest('.quantity-picker').querySelector('input');
-        const next = Math.max(Number(input.min || 1), Math.min(Number(input.max || 999), (Number(input.value) || 1) + Number(button.dataset.quantityStep)));
+        const current = Number(input.value);
+        const minimum = Number(input.min || 0);
+        const next = Math.max(minimum, Math.min(Number(input.max || 999), (Number.isFinite(current) ? current : minimum) + Number(button.dataset.quantityStep)));
         input.value = next;
         input.dispatchEvent(new Event('input', { bubbles: true }));
     });
@@ -447,7 +502,11 @@
             finally { reconcileQueued = false; }
         });
     }
-    window.addEventListener('pageshow', event => { if (event.persisted) reconcile(); });
+    // History may restore cached HTML and form values without using bfcache.
+    // Refresh selectors on both kinds of return, including a normal catalog load.
+    window.addEventListener('pageshow', event => {
+        if (event.persisted || document.querySelector('[data-cart-add]')) reconcile();
+    });
     window.addEventListener('storage', event => { if (event.key === 'shop-cart-updated') reconcile(); });
     initialiseRows();
     updateBusy();

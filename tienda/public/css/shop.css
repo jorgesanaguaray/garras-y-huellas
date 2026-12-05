@@ -678,6 +678,7 @@ form { margin: 0; }
 .card-add-form .quantity-picker { width: 100%; }
 .card-add-form .quantity-picker input { flex: 1; }
 .card-add-form .button { margin-top: 9px; }
+[data-cart-add] .button-primary:disabled { background: #e1e4e2; border-color: #d2d7d4; color: #68736d; opacity: 1; cursor: not-allowed; }
 .cart-form-feedback { min-height: 17px; margin-top: 6px; color: var(--green); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
 .cart-form-feedback.is-error, .cart-field-error { color: #983b31; }
 .product-purchase { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px 12px; }

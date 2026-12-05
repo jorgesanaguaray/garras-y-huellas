@@ -7,20 +7,22 @@ const vm = require('node:vm');
 const cartScript = fs.readFileSync(process.env.CART_SCRIPT_PATH || path.resolve(__dirname, '../../public/js/cart.js'), 'utf8');
 const pause = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
-function response() {
+function response(data = { lines: [], unitCount: 0 }) {
     return {
         ok: true,
         status: 200,
         redirected: false,
         headers: { get: name => name === 'content-type' ? 'application/json' : null },
-        json: async () => ({ lines: [], unitCount: 0 }),
+        json: async () => data,
     };
 }
 
-function loadCart(t, fetchResult = async () => response()) {
+function loadCart(t, fetchResult = async () => response(), options = {}) {
     const handlers = new Map();
     const timers = new Set();
     const calls = [];
+    const bodies = [];
+    const forms = options.forms || [];
     const message = { textContent: '' };
     const retry = { disabled: false, hidden: true };
     const notice = {
@@ -32,23 +34,37 @@ function loadCart(t, fetchResult = async () => response()) {
     };
     const fetch = async (url, options) => {
         calls.push({ url, method: options.method });
+        bodies.push(options.body);
         return fetchResult(calls.length);
     };
     const addEventListener = (type, handler) => {
         if (!handlers.has(type)) handlers.set(type, []);
         handlers.get(type).push(handler);
     };
-    const FormData = class {};
+    const emit = (type, target, extra = {}) => {
+        for (const handler of handlers.get(type) || []) handler({ target, preventDefault() {}, ...extra });
+    };
+    for (const form of forms) form.input.dispatchEvent = event => emit(event.type, form.input);
+    const FormData = class {
+        constructor(form) {
+            this.values = new Map(form ? [['quantity', form.input.value], ['quantity_mode', 'total']] : []);
+        }
+        get(name) { return this.values.get(name); }
+        set(name, value) { this.values.set(name, String(value)); }
+    };
     const sandbox = {
         document: {
-            querySelector: selector => selector === '[data-cart-notice]' ? notice : null,
-            querySelectorAll: () => [],
+            querySelector: selector => selector === '[data-cart-notice]' ? notice
+                : selector === '[data-cart-add]' ? forms[0] || null : null,
+            querySelectorAll: selector => selector === '[data-cart-add]' ? forms
+                : selector === '.quantity-picker input' || selector === '[data-cart-add] input[name="quantity"]' ? forms.map(form => form.input) : [],
             addEventListener,
         },
         window: { fetch, FormData, addEventListener },
         fetch,
         FormData,
         AbortController,
+        Event: class { constructor(type) { this.type = type; } },
         localStorage: { setItem() {} },
         setTimeout(callback, milliseconds, ...args) {
             const timer = setTimeout(() => {
@@ -67,10 +83,53 @@ function loadCart(t, fetchResult = async () => response()) {
     vm.runInNewContext(cartScript, sandbox, { filename: 'public/js/cart.js' });
     return {
         calls,
+        bodies,
+        emit,
         emitStorage(key = 'shop-cart-updated') {
             for (const handler of handlers.get('storage') || []) handler({ key });
         },
     };
+}
+
+function addForm({ id = '12', quantity = '0', confirmed = quantity, stock = '8', disabled = false } = {}) {
+    const attributes = new Map();
+    const form = {
+        dataset: { productId: id, cartConfirmedQuantity: confirmed },
+        action: '/carrito/agregar/'+id,
+        classList: { toggle() {}, add() {}, remove() {} },
+        matches: selector => selector === '[data-cart-add]',
+        reportValidity: () => /^\d+$/.test(form.input.value) && Number(form.input.value) >= 0 && Number(form.input.value) <= Number(stock),
+        setAttribute: (name, value) => attributes.set(name, value),
+        getAttribute: name => attributes.get(name) ?? null,
+        removeAttribute: name => attributes.delete(name),
+    };
+    const picker = {
+        querySelector: selector => selector === 'input' ? form.input : null,
+        querySelectorAll: selector => selector === '[data-quantity-step]' ? [form.minus, form.plus] : [],
+    };
+    form.input = {
+        value: quantity, min: '0', max: stock, step: '1', disabled, form, isConnected: true, dataset: {},
+        closest: selector => selector === '.quantity-picker' ? picker : selector === '[data-cart-add]' ? form : null,
+        matches: selector => selector === '.quantity-picker input' || selector === '[data-cart-add] input[name="quantity"]',
+        setAttribute() {}, removeAttribute() {}, toggleAttribute() {},
+    };
+    const step = value => {
+        const button = {
+            dataset: { quantityStep: String(value) }, disabled: false,
+            closest: selector => selector === '[data-quantity-step]' ? button : selector === '.quantity-picker' ? picker : null,
+        };
+        return button;
+    };
+    form.minus = step(-1);
+    form.plus = step(1);
+    form.submit = { disabled: false };
+    form.label = { textContent: Number(confirmed) ? 'Actualizar carrito' : 'Agregar al carrito' };
+    form.feedback = { textContent: '', classList: { toggle() {}, add() {}, remove() {} } };
+    form.querySelector = selector => selector === 'button[type="submit"]' ? form.submit
+        : selector === '[data-cart-button-label]' ? form.label
+        : selector === '[data-cart-feedback]' ? form.feedback
+        : selector.includes('input') || selector.includes('[name="quantity"]') ? form.input : null;
+    return form;
 }
 
 async function waitFor(check) {
@@ -112,4 +171,98 @@ test('los cambios de almacenamiento ajenos al carrito no consultan el servidor',
     cart.emitStorage(null);
     await pause(40);
     assert.equal(cart.calls.length, 0);
+});
+
+test('el selector del catálogo permite cero y deshabilita agregar hasta elegir una cantidad positiva', async t => {
+    const form = addForm();
+    const cart = loadCart(t, undefined, { forms: [form] });
+    assert.equal(form.input.value, '0');
+    assert.equal(form.submit.disabled, true);
+    assert.equal(form.minus.disabled, true);
+
+    cart.emit('click', form.plus);
+    assert.equal(String(form.input.value), '1');
+    assert.equal(form.submit.disabled, false);
+    assert.equal(form.minus.disabled, false);
+
+    cart.emit('click', form.minus);
+    assert.equal(String(form.input.value), '0');
+    assert.equal(form.submit.disabled, true);
+    cart.emit('submit', form);
+    await pause(5);
+    assert.equal(cart.calls.length, 0, 'Una cantidad cero tampoco debe enviarse mediante un submit programático.');
+
+    form.input.value = '-1';
+    cart.emit('input', form.input);
+    assert.equal(form.submit.disabled, true, 'Las cantidades inválidas también deben mantener deshabilitado el botón.');
+});
+
+test('la sincronización conserva la cantidad guardada y actualiza el selector tras eliminar el producto', async t => {
+    const form = addForm({ quantity: '3' });
+    const cart = loadCart(t, number => response(number === 1
+        ? { lines: [{ id: 12, quantity: 3, max_quantity: 8 }], unitCount: 3 }
+        : { lines: [], unitCount: 0 }), { forms: [form] });
+    assert.equal(form.input.value, '3');
+    assert.equal(form.submit.disabled, false);
+    cart.emitStorage();
+    await waitFor(() => cart.calls.length === 1);
+    await pause(5);
+    assert.equal(String(form.input.value), '3');
+
+    cart.emitStorage();
+    await waitFor(() => cart.calls.length === 2);
+    await pause(5);
+    assert.equal(String(form.input.value), '0');
+    assert.equal(form.submit.disabled, true);
+    assert.equal(form.label.textContent, 'Agregar al carrito');
+});
+
+test('la respuesta de agregar no sobrescribe una cantidad editada mientras se guardaba', async t => {
+    let finishRequest;
+    const request = new Promise(resolve => { finishRequest = resolve; });
+    const form = addForm({ quantity: '3' });
+    const cart = loadCart(t, () => request, { forms: [form] });
+    form.input.value = '4';
+    cart.emit('input', form.input);
+    cart.emit('submit', form);
+    await waitFor(() => cart.calls.length === 1);
+    assert.equal(cart.bodies[0].get('quantity'), '4');
+    assert.equal(cart.bodies[0].get('quantity_mode'), 'total');
+    assert.equal(form.submit.disabled, true);
+
+    form.input.value = '5';
+    cart.emit('input', form.input);
+    finishRequest(response({ lines: [{ id: 12, quantity: 4, max_quantity: 8 }], unitCount: 4 }));
+    await pause(15);
+    assert.equal(String(form.input.value), '5');
+    assert.equal(form.submit.disabled, false);
+    assert.equal(form.dataset.cartConfirmedQuantity, '4');
+    assert.equal(form.label.textContent, 'Actualizar carrito');
+    assert.equal(cart.calls.length, 1, 'Editar el catálogo no debe hacer un segundo envío automático.');
+});
+
+test('volver al catálogo con el botón atrás recupera la cantidad del carrito en una página conservada', async t => {
+    const form = addForm();
+    const cart = loadCart(t, () => response({ lines: [{ id: 12, quantity: 3, max_quantity: 8 }], unitCount: 3 }), { forms: [form] });
+    assert.equal(form.input.value, '0');
+    cart.emit('pageshow', null, { persisted: true });
+    await waitFor(() => cart.calls.length === 1);
+    await pause(5);
+    assert.equal(String(form.input.value), '3');
+    assert.equal(form.submit.disabled, false);
+    assert.equal(form.label.textContent, 'Actualizar carrito');
+});
+
+test('volver atrás sin bfcache corrige una cantidad antigua restaurada por el navegador', async t => {
+    const form = addForm({ quantity: '3', confirmed: '0' });
+    const cart = loadCart(t, () => response({ lines: [{ id: 12, quantity: 5, max_quantity: 8 }], unitCount: 5 }), { forms: [form] });
+    assert.equal(form.input.value, '3', 'El navegador puede restaurar un campo antiguo sobre HTML almacenado.');
+    cart.emit('pageshow', null, { persisted: false });
+    await waitFor(() => cart.calls.length === 1);
+    await pause(5);
+    assert.equal(String(form.input.value), '5');
+    assert.equal(form.dataset.cartConfirmedQuantity, '5');
+    assert.equal(form.submit.disabled, false);
+    assert.equal(form.label.textContent, 'Actualizar carrito');
+    assert.deepEqual(cart.calls, [{ url: '/carrito/estado', method: 'GET' }]);
 });
