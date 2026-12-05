@@ -46,7 +46,7 @@
 
     function selectionState(form) {
         if (!selectionStates.has(form)) {
-            selectionStates.set(form, { confirmed: Number(form.dataset.cartConfirmedQuantity || 0), revision: 0, dirty: false });
+            selectionStates.set(form, { confirmed: Number(form.dataset.cartConfirmedQuantity || 0), revision: 0, dirty: false, zeroTimer: null, zeroQueued: false });
         }
         return selectionStates.get(form);
     }
@@ -55,12 +55,36 @@
         const input = form.querySelector('input[name="quantity"]');
         if (!input) return;
         const state = selectionState(form);
-        const saving = form.dataset.cartPending === 'true';
+        const saving = form.dataset.cartPending === 'true' || state.zeroQueued;
         const button = form.querySelector('button[type="submit"]');
         if (button) button.disabled = saving || input.disabled || Number(input.value) === 0 || Boolean(quantityError(input));
         const label = form.querySelector('[data-cart-button-label]');
         if (label) label.textContent = saving ? 'Guardando…' : input.disabled ? 'Sin existencias' : state.confirmed > 0 ? 'Actualizar carrito' : 'Agregar al carrito';
         updateStepper(input);
+    }
+
+    function isZeroSelection(input) {
+        return /^0+$/.test(input.value) && !quantityError(input);
+    }
+
+    function selectionRemovalPending() {
+        return [...selectionStates.values()].some(state => state.zeroTimer !== null || state.zeroQueued);
+    }
+
+    function scheduleSelectionRemoval(form) {
+        const state = selectionState(form);
+        const input = form.querySelector('input[name="quantity"]');
+        clearTimeout(state.zeroTimer);
+        state.zeroTimer = null;
+        if (!input || !isZeroSelection(input) || state.zeroQueued || unsynchronized
+            || (state.confirmed === 0 && form.dataset.cartPending !== 'true')) return;
+        const feedback = form.querySelector('[data-cart-feedback]');
+        if (feedback) { feedback.textContent = 'Eliminando del carrito…'; feedback.classList.remove('is-error'); }
+        state.zeroTimer = setTimeout(() => {
+            state.zeroTimer = null;
+            addProduct(form, { automaticZero: true });
+            updateBusy();
+        }, 300);
     }
 
     function syncSelections(data, context) {
@@ -119,7 +143,7 @@
     }
 
     function updateBusy() {
-        const busy = unsynchronized || pending > 0 || [...rowStates.values()].some(state => state.dirty || state.queued || state.removing);
+        const busy = unsynchronized || pending > 0 || selectionRemovalPending() || [...rowStates.values()].some(state => state.dirty || state.queued || state.removing);
         document.querySelectorAll('[data-cart-checkout], [data-cart-link]').forEach(link => {
             link.classList.toggle('is-disabled', busy);
             link.setAttribute('aria-disabled', String(busy));
@@ -138,7 +162,7 @@
             reconcileScheduled = true;
             setTimeout(() => {
                 reconcileScheduled = false;
-                if (reconcileNeeded && !reconcileQueued && !pending
+                if (reconcileNeeded && !reconcileQueued && !pending && !selectionRemovalPending()
                     && ![...rowStates.values()].some(state => state.dirty || state.queued || state.removing)) reconcile();
             }, 0);
         }
@@ -253,7 +277,7 @@
                     : !state.dirty && !state.queued);
                 state.confirmed = Number(line.quantity);
                 input.max = Math.max(1, Number(line.max_quantity));
-                input.disabled = Number(line.max_quantity) < 1 || state.removing;
+                input.disabled = state.removing;
                 if (mayReplaceValue) {
                     input.value = line.quantity;
                     state.dirty = false;
@@ -327,6 +351,7 @@
         state.queued = true;
         enqueue(async () => {
             let revision = state.revision;
+            let removalControls = [];
             try {
                 if (unsynchronized || !input.isConnected || state.removing || quantityError(input)) return;
                 const quantity = Number(input.value);
@@ -337,8 +362,13 @@
                 revision = state.revision;
                 const body = new FormData(input.form);
                 body.set('quantity', quantity);
+                if (quantity === 0) {
+                    state.removing = true;
+                    removalControls = [...row(state.id).querySelectorAll('input, button')].map(control => [control, control.disabled]);
+                    removalControls.forEach(([control]) => { control.disabled = true; });
+                }
                 row(state.id)?.setAttribute('aria-busy', 'true');
-                rowStatus(state.id, 'Actualizando importes…');
+                rowStatus(state.id, quantity === 0 ? 'Eliminando…' : 'Actualizando importes…');
                 const result = await request(input.form.action, body);
                 applyPayload(result, { id: state.id, revision });
                 announceChange();
@@ -349,6 +379,9 @@
                 notify(error.message, true);
             } finally {
                 state.queued = false;
+                state.removing = false;
+                removalControls.forEach(([control, disabled]) => { control.disabled = disabled; });
+                if (input.isConnected) updateStepper(input);
                 row(state.id)?.removeAttribute('aria-busy');
                 if (input.isConnected && state.dirty && !quantityError(input) && !state.removing) scheduleQuantity(input, 0);
                 updateBusy();
@@ -356,19 +389,20 @@
         });
     }
 
-    async function addProduct(form) {
+    async function addProduct(form, { automaticZero = false } = {}) {
         if (unsynchronized) { notify('Comprueba el carrito con «Revisar carrito» antes de agregar más productos.', true); return; }
-        if (form.dataset.cartPending === 'true') return;
+        const state = selectionState(form);
+        if (automaticZero ? state.zeroQueued : form.dataset.cartPending === 'true' || state.zeroQueued) return;
         const input = form.querySelector('input[name="quantity"]');
-        if (!input || input.disabled || Number(input.value) < 1 || quantityError(input)) {
+        if (!input || (automaticZero ? !isZeroSelection(input) : input.disabled || Number(input.value) < 1 || quantityError(input))) {
             updateAddControls(form);
             return;
         }
-        if (!form.reportValidity()) return;
-        const state = selectionState(form);
-        const selectionRevision = state.revision;
-        const body = new FormData(form);
+        if (!automaticZero && !form.reportValidity()) return;
+        let selectionRevision = state.revision;
+        let body = automaticZero ? null : new FormData(form);
         const feedback = form.querySelector('[data-cart-feedback]');
+        if (automaticZero) state.zeroQueued = true;
         form.dataset.cartPending = 'true';
         form.setAttribute('aria-busy', 'true');
         updateAddControls(form);
@@ -376,21 +410,37 @@
         enqueue(async () => {
             try {
                 if (unsynchronized) throw new Error('Comprueba el carrito con «Revisar carrito» antes de agregar más productos.');
+                if (automaticZero) {
+                    // Recheck the latest intent after earlier writes have finished.
+                    if (!isZeroSelection(input) || state.confirmed === 0) return;
+                    selectionRevision = state.revision;
+                    body = new FormData(form);
+                    body.set('quantity', '0');
+                    body.set('quantity_mode', 'total');
+                }
                 const result = await request(form.action, body);
                 applyPayload(result, { selectionForm: form, selectionRevision });
                 const message = result.data.message || 'Producto agregado. Puedes seguir eligiendo y abrir el carrito cuando estés listo.';
-                if (feedback) feedback.textContent = `${state.confirmed} ${state.confirmed === 1 ? 'unidad en tu carrito' : 'unidades en tu carrito'}`;
+                if (feedback) feedback.textContent = state.confirmed === 0 ? 'Producto eliminado del carrito' : `${state.confirmed} ${state.confirmed === 1 ? 'unidad en tu carrito' : 'unidades en tu carrito'}`;
                 notify(message);
                 announceChange();
             } catch (error) {
                 const recovered = (error.uncertain || error.status === 422) && await recoverState();
+                if (automaticZero && state.revision === selectionRevision) {
+                    input.value = String(state.confirmed);
+                    state.dirty = false;
+                }
                 const message = recovered && error.uncertain ? 'Revisamos el carrito después del problema de conexión. Comprueba las cantidades antes de volver a guardar.' : error.message;
                 if (feedback) { feedback.textContent = message; feedback.classList.add('is-error'); }
                 notify(message, true);
             } finally {
+                if (automaticZero) state.zeroQueued = false;
                 delete form.dataset.cartPending;
                 form.removeAttribute('aria-busy');
                 updateAddControls(form);
+                // A user can choose zero while the original addition is in flight.
+                if (!automaticZero && isZeroSelection(input) && state.confirmed > 0) scheduleSelectionRemoval(form);
+                updateBusy();
             }
         });
     }
@@ -455,6 +505,8 @@
                 state.revision += 1;
                 state.dirty = event.target.value !== String(state.confirmed);
                 updateAddControls(form);
+                scheduleSelectionRemoval(form);
+                updateBusy();
             } else updateStepper(event.target);
         }
     });
@@ -487,7 +539,7 @@
 
     function reconcile(force = false) {
         if (reconcileQueued) { reconcileNeeded = true; return; }
-        if (pending || (!force && [...rowStates.values()].some(state => state.dirty || state.queued || state.removing))) {
+        if (pending || selectionRemovalPending() || (!force && [...rowStates.values()].some(state => state.dirty || state.queued || state.removing))) {
             reconcileNeeded = true;
             return;
         }

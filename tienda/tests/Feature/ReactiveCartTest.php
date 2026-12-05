@@ -90,7 +90,7 @@ class ReactiveCartTest extends TestCase
         $this->actingAs($user)->postJson(route('cart.add', $product), ['quantity' => '1'])->assertOk();
         $this->postJson(route('cart.add', $other), ['quantity' => '2'])->assertOk();
 
-        foreach ([0, -1, '1.5', '2e0', '+2', true, [], '999999999999999999999', 4] as $quantity) {
+        foreach ([-1, '1.5', '2e0', '+2', true, [], '999999999999999999999', 4] as $quantity) {
             $this->patchJson(route('cart.update', $product), ['quantity' => $quantity])
                 ->assertUnprocessable()->assertJsonValidationErrors('quantity');
             $this->assertSame([$product->id => 1, $other->id => 2], session('shop.cart.'.$user->id));

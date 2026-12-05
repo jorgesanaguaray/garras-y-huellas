@@ -81,21 +81,26 @@ class StorefrontController extends Controller
 
     public function add(Request $request, Product $product): RedirectResponse|JsonResponse
     {
-        abort_unless($this->availableProducts()->whereKey($product->id)->exists(), 404);
-        $addedQuantity = $this->validatedQuantity($request);
         $mode = $request->validate(['quantity_mode' => ['sometimes', 'required', 'string', 'in:total']]);
-        $cart = $this->quantities($request);
         $replaceQuantity = ($mode['quantity_mode'] ?? null) === 'total';
+        $addedQuantity = $this->validatedQuantity($request, allowZero: $replaceQuantity);
+        $cart = $this->quantities($request);
         $previousQuantity = $cart[$product->id] ?? 0;
         $quantity = $replaceQuantity ? $addedQuantity : $previousQuantity + $addedQuantity;
-        if ($quantity > min(999, $product->stock)) {
-            throw ValidationException::withMessages(['quantity' => 'La cantidad supera las '.$product->stock.' unidades disponibles de '.$product->name.'.']);
+        if ($quantity === 0) {
+            unset($cart[$product->id]);
+            $message = 'Retiramos el artículo de tu carrito.';
+        } else {
+            abort_unless($this->availableProducts()->whereKey($product->id)->exists(), 404);
+            if ($quantity > min(999, $product->stock)) {
+                throw ValidationException::withMessages(['quantity' => 'La cantidad supera las '.$product->stock.' unidades disponibles de '.$product->name.'.']);
+            }
+            $cart[$product->id] = $quantity;
+            $message = $replaceQuantity && $previousQuantity > 0
+                ? 'Cantidad actualizada en tu carrito.'
+                : 'Producto agregado a tu carrito.';
         }
-        $cart[$product->id] = $quantity;
         $this->saveQuantities($request, $cart);
-        $message = $replaceQuantity && $previousQuantity > 0
-            ? 'Cantidad actualizada en tu carrito.'
-            : 'Producto agregado a tu carrito.';
         return $request->expectsJson()
             ? $this->cartResponse($request, $message)
             : redirect()->to($this->catalogReturnUrl($request))->with('status', $message);
@@ -103,9 +108,12 @@ class StorefrontController extends Controller
 
     public function update(Request $request, Product $product): RedirectResponse|JsonResponse
     {
+        $quantity = $this->validatedQuantity($request, allowZero: true);
+        if ($quantity === 0) {
+            return $this->remove($request, $product);
+        }
         $cart = $this->quantities($request);
         abort_unless(isset($cart[$product->id]), 404);
-        $quantity = $this->validatedQuantity($request);
         if (! $this->availableProducts()->whereKey($product->id)->exists() || $quantity > $product->stock) {
             throw ValidationException::withMessages(['quantity' => 'No podemos actualizar esa cantidad. Hay '.$product->stock.' unidades disponibles; también puedes retirar el artículo.']);
         }
@@ -289,7 +297,7 @@ class StorefrontController extends Controller
         return $quantities;
     }
 
-    private function positiveInteger(mixed $value, int $maximum = PHP_INT_MAX): ?int
+    private function positiveInteger(mixed $value, int $maximum = PHP_INT_MAX, bool $allowZero = false): ?int
     {
         if (! is_int($value) && ! is_string($value)) {
             return null;
@@ -298,22 +306,25 @@ class StorefrontController extends Controller
             return null;
         }
         $digits = ltrim((string) $value, '0');
+        if ($digits === '') {
+            return $allowZero ? 0 : null;
+        }
         $limit = (string) $maximum;
-        if ($digits === '' || strlen($digits) > strlen($limit)
+        if (strlen($digits) > strlen($limit)
             || (strlen($digits) === strlen($limit) && strcmp($digits, $limit) > 0)) {
             return null;
         }
         return (int) $digits;
     }
 
-    private function validatedQuantity(Request $request): int
+    private function validatedQuantity(Request $request, bool $allowZero = false): int
     {
-        $data = $request->validate(['quantity' => ['required', function (string $attribute, mixed $value, \Closure $fail): void {
-            if ($this->positiveInteger($value, 999) === null) {
-                $fail('Selecciona una cantidad entera entre 1 y 999.');
+        $data = $request->validate(['quantity' => ['required', function (string $attribute, mixed $value, \Closure $fail) use ($allowZero): void {
+            if ($this->positiveInteger($value, 999, $allowZero) === null) {
+                $fail('Selecciona una cantidad entera entre '.($allowZero ? '0' : '1').' y 999.');
             }
         }]]);
-        return $this->positiveInteger($data['quantity'], 999);
+        return $this->positiveInteger($data['quantity'], 999, $allowZero);
     }
 
     private function catalogReturnUrl(Request $request): string

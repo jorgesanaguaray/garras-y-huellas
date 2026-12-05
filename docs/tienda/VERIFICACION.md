@@ -49,3 +49,11 @@ También se añadió una correa desde el detalle del producto en otra pestaña m
 Se aprobaron 85 pruebas PHP (945 aserciones) y ocho pruebas JavaScript. Los selectores del catálogo y del detalle parten de 0 si el artículo no está en el carrito. En cero, el botón queda deshabilitado con fondo gris. Un producto ya añadido muestra su cantidad actual y permite sustituirla mediante «Actualizar carrito», sin sumar unidades por repetir la misma selección.
 
 En el navegador local se comprobó la transición 0 → 1 → 0, el botón gris, el agregado de tres pelotas sin redirección y la repetición de la misma selección sin duplicar unidades. Tras editar el carrito a cinco y luego a cuatro, regresar con «Atrás» recuperó la cantidad guardada, también cuando el navegador restauró HTML antiguo sin bfcache. El detalle mostró cuatro unidades. Después de eliminar el artículo, el catálogo volvió a 0 con el botón deshabilitado. Se retiraron únicamente los artículos de la prueba, sin crear pedidos ni modificar existencias.
+
+## Eliminación automática al elegir cero
+
+Se aprobaron 91 pruebas PHP (1083 aserciones) y 14 pruebas JavaScript. Elegir 0 elimina la línea del carrito tanto mediante la selección total del catálogo como mediante la actualización del propio carrito. La operación es idempotente, mantiene los demás artículos, recalcula importes y no modifica existencias ni pedidos. También permite retirar un producto que ya no está disponible.
+
+Las pruebas del navegador local añadieron dos alimentos y tres pelotas. Poner la pelota en 0 desde el catálogo la eliminó automáticamente: el contador pasó de cinco a dos y el carrito conservó únicamente los alimentos, con total USD 37,00. Dos pulsaciones de «−» en el alimento del carrito lo llevaron a 0 y mostraron el carrito vacío. Al volver al catálogo, ambos selectores mostraron 0 y la consola no registró errores.
+
+Las regresiones JavaScript verifican que un campo temporalmente vacío no se interprete como cero, que un cambio de 0 a una cantidad positiva antes de guardarse cancele la eliminación pendiente y que elegir 0 mientras se añade un producto espere a la primera petición antes de retirarlo. No se reintentan añadidos de forma automática después de una pérdida de conexión.

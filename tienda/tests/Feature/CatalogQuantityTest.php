@@ -59,14 +59,14 @@ class CatalogQuantityTest extends TestCase
         $this->assertSame(0, Order::query()->count());
     }
 
-    public function test_zero_invalid_modes_and_unavailable_totals_preserve_the_previous_cart(): void
+    public function test_invalid_modes_and_unavailable_totals_preserve_the_previous_cart(): void
     {
         $user = User::factory()->create();
         $product = $this->product();
         $this->actingAs($user)->postJson(route('cart.add', $product), ['quantity' => '2', 'quantity_mode' => 'total'])
             ->assertOk();
 
-        foreach ([0, '0', -1, 11, 1000, '1.5', [], true] as $quantity) {
+        foreach ([-1, 11, 1000, '1.5', [], true] as $quantity) {
             $this->postJson(route('cart.add', $product), ['quantity' => $quantity, 'quantity_mode' => 'total'])
                 ->assertUnprocessable()->assertJsonValidationErrors('quantity');
             $this->assertSame([$product->id => 2], session('shop.cart.'.$user->id));

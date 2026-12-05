@@ -77,7 +77,7 @@ class StorefrontTest extends TestCase
         $user = User::factory()->create();
         $product = $this->product('Alimento limitado', 3);
         $this->actingAs($user)->post(route('cart.add', $product), ['quantity' => 1]);
-        foreach ([0, -1, '1.5', 4] as $quantity) {
+        foreach ([-1, '1.5', 4] as $quantity) {
             $this->from(route('cart'))->patch(route('cart.update', $product), ['quantity' => $quantity])->assertSessionHasErrors('quantity');
             $this->assertSame(1, session('shop.cart.'.$user->id)[$product->id]);
             $this->assertSame(3, $product->fresh()->stock);

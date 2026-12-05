@@ -1,6 +1,6 @@
 @if(count($items))
     <a class="back-link" href="{{ route('catalog') }}">@include('shop.partials.icon', ['name' => 'back']) Volver al catálogo</a>
-    <div class="page-heading"><span class="eyebrow">UN PASO MÁS CERCA</span><h1>Tu carrito</h1><p>Cambia las cantidades y verás los importes y el IVA actualizados automáticamente.</p><p class="cart-sync-status" data-cart-sync-status role="status" aria-live="polite"></p></div>
+    <div class="page-heading"><span class="eyebrow">UN PASO MÁS CERCA</span><h1>Tu carrito</h1><p>Cambia las cantidades y verás los importes y el IVA actualizados automáticamente. Pon 0 para eliminar un producto.</p><p class="cart-sync-status" data-cart-sync-status role="status" aria-live="polite"></p></div>
     <div class="checkout-layout">
         <section class="cart-items" aria-label="Productos del carrito">
             <div class="cart-table-head"><span>Producto</span><span>Cantidad</span><span>Importe sin IVA</span></div>
@@ -14,11 +14,11 @@
                             @csrf @method('PATCH')
                             <label class="sr-only" for="cart-quantity-{{ $product->id }}">Cantidad de {{ $product->name }}</label>
                             <div class="quantity-picker">
-                                <button class="quantity-step" type="button" data-quantity-step="-1" aria-label="Reducir cantidad de {{ $product->name }}" @disabled($product->stock < 1)>−</button>
-                                <input id="cart-quantity-{{ $product->id }}" data-cart-quantity type="number" inputmode="numeric" name="quantity" min="1" max="{{ min(999, max(1, $product->stock)) }}" step="1" value="{{ $item['quantity'] }}" required @disabled($product->stock < 1) aria-describedby="cart-error-{{ $product->id }} cart-status-{{ $product->id }}">
+                                <button class="quantity-step" type="button" data-quantity-step="-1" aria-label="Reducir cantidad de {{ $product->name }}">−</button>
+                                <input id="cart-quantity-{{ $product->id }}" data-cart-quantity type="number" inputmode="numeric" name="quantity" min="0" max="{{ min(999, max(1, $product->stock)) }}" step="1" value="{{ $item['quantity'] }}" required aria-describedby="cart-error-{{ $product->id }} cart-status-{{ $product->id }}">
                                 <button class="quantity-step" type="button" data-quantity-step="1" aria-label="Aumentar cantidad de {{ $product->name }}" @disabled($product->stock < 1)>+</button>
                             </div>
-                            <noscript><button class="text-button" @disabled($product->stock < 1)>Actualizar cantidad</button></noscript>
+                            <noscript><button class="text-button">Actualizar cantidad</button></noscript>
                             <p id="cart-error-{{ $product->id }}" class="cart-field-error" data-cart-field-error role="alert" hidden></p>
                             <p id="cart-status-{{ $product->id }}" class="cart-row-status" data-cart-row-status role="status" aria-live="polite"></p>
                         </form>
