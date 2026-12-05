@@ -10,16 +10,15 @@ Los correos están desactivados por decisión del propietario. Se puede comprar 
 
 ## Operación desde el panel
 
-1. **Catálogos:** crea las colecciones comerciales.
-2. **Categorías:** organiza las familias de productos dentro de un catálogo.
-3. **Productos:** agrega nombre, código único, categoría, precio, descripción, fotografía y existencias iniciales. Desactiva su disponibilidad para ocultarlo de la tienda.
-4. **Ajustar existencias:** introduce el nuevo total y un motivo. Movimientos de inventario conserva el saldo anterior, posterior y responsable.
-5. **Pedidos:** consulta contacto, dirección, artículos, cantidades, precios históricos y total. Avanza de confirmado a en preparación, enviado y entregado. Cancelar devuelve stock una sola vez. El cliente solo puede cancelar su propio pedido antes de la preparación.
-6. **Clientes y Administradores:** consulta cuentas, desactiva accesos y restablece contraseñas. La gestión de administradores no está disponible para clientes.
-7. **Pagos de prueba, Correos y Actividad:** revisa resultados y acciones sin consultar código ni tablas de MySQL.
-8. **Configuración de la tienda:** edita textos comerciales, contacto, misión, visión y logotipo.
+1. **Categorías:** crea las familias de productos, como Alimentos, Accesorios o Juguetes. Solo necesitas indicar nombre, descripción y disponibilidad.
+2. **Productos:** agrega nombre, código único, categoría, precio, descripción, fotografía y existencias iniciales. Desactiva su disponibilidad para ocultarlo de la tienda.
+3. **Ajustar existencias:** introduce el nuevo total y un motivo. Movimientos de inventario conserva el saldo anterior, posterior y responsable.
+4. **Pedidos:** consulta contacto, dirección, artículos, cantidades, precios históricos y total. Avanza de confirmado a en preparación, enviado y entregado. Cancelar devuelve stock una sola vez. El cliente solo puede cancelar su propio pedido antes de la preparación.
+5. **Clientes y Administradores:** consulta cuentas, desactiva accesos y restablece contraseñas. La gestión de administradores no está disponible para clientes.
+6. **Pagos de prueba, Correos y Actividad:** revisa resultados y acciones sin consultar código ni tablas de MySQL.
+7. **Configuración de la tienda:** edita textos comerciales, contacto, misión, visión y logotipo.
 
-Las categorías y catálogos desactivados ocultan sus productos. Editar el precio o nombre de un producto no modifica pedidos anteriores.
+Las categorías desactivadas ocultan sus productos. Editar el precio o nombre de un producto no modifica pedidos anteriores. «Catálogo» es el nombre de la página pública que reúne todos los productos; no es un nivel adicional que debas administrar.
 
 ## Compra de demostración
 

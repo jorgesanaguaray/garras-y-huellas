@@ -35,7 +35,7 @@ class ProductResource extends AdminResource
     protected static ?string $slug = 'productos';
     protected static ?string $modelLabel = 'producto';
     protected static ?string $pluralModelLabel = 'Productos';
-    protected static string|\UnitEnum|null $navigationGroup = 'Catálogo e inventario';
+    protected static string|\UnitEnum|null $navigationGroup = 'Productos e inventario';
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-bag';
     protected static ?int $navigationSort = 3;
     protected static bool $allowCreate = true;

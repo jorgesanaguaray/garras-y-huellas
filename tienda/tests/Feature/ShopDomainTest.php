@@ -1,7 +1,7 @@
 <?php
 namespace Tests\Feature;
 
-use App\Models\{AuditEvent, Catalog, Category, EmailDelivery, InventoryMovement, Order, PaymentAttempt, Product, User};
+use App\Models\{AuditEvent, Category, EmailDelivery, InventoryMovement, Order, PaymentAttempt, Product, User};
 use App\Services\{CheckoutService, InventoryService, LegacyImportService, OrderService, TransactionalMailService};
 use App\Support\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -19,8 +19,7 @@ class ShopDomainTest extends TestCase
     }
     private function product(int $stock=10,int $price=1850): Product
     {
-        $catalog=Catalog::firstOrCreate(['slug'=>'mascotas'],['name'=>'Mascotas','is_active'=>true]);
-        $category=Category::firstOrCreate(['slug'=>'alimentos'],['catalog_id'=>$catalog->id,'name'=>'Alimentos','is_active'=>true]);
+        $category=Category::firstOrCreate(['slug'=>'alimentos'],['name'=>'Alimentos','is_active'=>true]);
         return Product::create(['category_id'=>$category->id,'name'=>'Alimento','sku'=>'SKU-'.bin2hex(random_bytes(3)),'slug'=>'alimento-'.bin2hex(random_bytes(3)),'price_cents'=>$price,'stock'=>$stock,'is_active'=>true]);
     }
     private function contact(User $user): array { return ['name'=>$user->name,'email'=>$user->email,'phone'=>'0990000000','address'=>'Dirección de prueba número 1']; }
@@ -77,10 +76,10 @@ class ShopDomainTest extends TestCase
         $this->assertSame(0,PaymentAttempt::count()); $this->assertSame(0,InventoryMovement::count());
     }
 
-    public function test_inactive_catalog_blocks_even_an_active_product(): void
+    public function test_inactive_category_blocks_even_an_active_product(): void
     {
         $u=$this->customer(); $p=$this->product();
-        $p->category->catalog->update(['is_active'=>false]);
+        $p->category->update(['is_active'=>false]);
         $this->expectException(ValidationException::class);
         $this->place($u,$p);
     }
@@ -152,6 +151,7 @@ class ShopDomainTest extends TestCase
         config(['database.connections.legacy'=>null,'shop.owner_email'=>'','shop.owner_password'=>'']);
         $s=app(LegacyImportService::class); $s->run();
         $this->assertSame(8,Product::count());
+        $this->assertFalse(Category::whereNotNull('catalog_id')->exists());
         $p=Product::first(); $p->update(['price_cents'=>2345,'stock'=>17,'description'=>'Descripción personalizada']);
         $s->run();
         $this->assertSame(8,Product::count()); $this->assertSame(8,InventoryMovement::count());

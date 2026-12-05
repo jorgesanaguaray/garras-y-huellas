@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Catalog;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -28,15 +27,37 @@ class StorefrontTest extends TestCase
         }
     }
 
-    public function test_customer_only_sees_active_catalogs_categories_and_products(): void
+    public function test_customer_only_sees_active_categories_and_products(): void
     {
         $user = User::factory()->create();
         $visible = $this->product('Visible alimento', 5);
         $hidden = $this->product('Oculto accesorio', 6);
-        $hidden->category->catalog->update(['is_active' => false]);
-        $this->actingAs($user)->get(route('catalog'))->assertOk()->assertSee($visible->name)->assertDontSee($hidden->name);
+        $hidden->category->update(['is_active' => false]);
+        $inactive = $this->product('Producto desactivado', 4);
+        $inactive->update(['is_active' => false]);
+        $this->actingAs($user)->get(route('catalog'))->assertOk()->assertSee($visible->name)->assertDontSee($hidden->name)->assertDontSee($inactive->name);
         $this->get(route('product.show', $hidden->slug))->assertNotFound();
         $this->post(route('cart.add', $hidden), ['quantity' => 1])->assertNotFound();
+        $this->get(route('product.show', $inactive->slug))->assertNotFound();
+        $this->post(route('cart.add', $inactive), ['quantity' => 1])->assertNotFound();
+    }
+
+    public function test_category_search_and_price_order_work_while_old_catalog_filter_is_ignored(): void
+    {
+        $user = User::factory()->create();
+        $cheap = $this->product('Collar económico', 5);
+        $premium = $this->product('Collar premium', 5);
+        $premium->update(['category_id' => $cheap->category_id, 'price_cents' => 2900]);
+        $otherCategory = $this->product('Collar en otra categoría', 5);
+        $otherName = $this->product('Comedero inoxidable', 5);
+        $otherName->update(['category_id' => $cheap->category_id]);
+
+        $this->actingAs($user)->get(route('catalog', [
+            'categoria' => $cheap->category_id, 'q' => 'Collar', 'orden' => 'precio_desc', 'catalogo' => 'retirado',
+        ]))->assertOk()->assertSeeInOrder([$premium->name, $cheap->name])
+            ->assertDontSee($otherCategory->name)->assertDontSee($otherName->name)
+            ->assertDontSee('<h3>Catálogos</h3>', false)->assertDontSee('name="catalogo"', false)
+            ->assertViewHas('filters', fn (array $filters) => ! array_key_exists('catalogo', $filters));
     }
 
     public function test_cart_is_separate_for_each_account_in_the_same_browser_session(): void
@@ -78,10 +99,11 @@ class StorefrontTest extends TestCase
         $this->assertSame(1, session('shop.cart.'.$user->id)[$product->id]);
     }
 
-    public function test_repeated_confirmation_returns_the_same_order_without_another_stock_deduction(): void
+    public function test_category_without_catalog_supports_purchase_and_repeated_confirmation_without_another_stock_deduction(): void
     {
         $user = User::factory()->create();
         $product = $this->product('Producto de compra única', 6);
+        $this->assertNull($product->category->catalog_id);
         $this->actingAs($user)->post(route('cart.add', $product), ['quantity' => 2]);
         $this->get(route('checkout'))->assertOk();
         $payload = $this->checkoutPayload(session('shop.checkout.'.$user->id));
@@ -127,8 +149,7 @@ class StorefrontTest extends TestCase
     private function product(string $name, int $stock): Product
     {
         $slug = 'producto-'.bin2hex(random_bytes(5));
-        $catalog = Catalog::create(['name' => 'Catálogo '.$slug, 'slug' => 'catalogo-'.$slug, 'description' => 'Catálogo de pruebas', 'is_active' => true, 'sort_order' => 0]);
-        $category = Category::create(['catalog_id' => $catalog->id, 'name' => 'Categoría '.$slug, 'slug' => 'categoria-'.$slug, 'is_active' => true]);
+        $category = Category::create(['name' => 'Categoría '.$slug, 'slug' => 'categoria-'.$slug, 'is_active' => true]);
         return Product::create(['category_id' => $category->id, 'name' => $name, 'slug' => $slug, 'sku' => strtoupper($slug), 'description' => 'Descripción del producto de prueba.', 'price_cents' => 1850, 'stock' => $stock, 'is_active' => true, 'low_stock_threshold' => 2, 'image_path' => 'assets/productos/perro-adulto-2kg.jpg']);
     }
 

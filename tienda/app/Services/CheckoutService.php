@@ -73,7 +73,7 @@ class CheckoutService
                 foreach ($normalized as $id=>$quantity) {
                     $product=$products[$id];
                     $category=$product->category;
-                    if (!$product->is_active || !$category?->is_active || ($category->catalog && !$category->catalog->is_active)) {
+                    if (!$product->is_active || !$category?->is_active) {
                         throw ValidationException::withMessages(['cart'=>'El producto «'.$product->name.'» ya no está disponible.']);
                     }
                     if ($quantity > $product->stock) {

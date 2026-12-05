@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditEvent;
-use App\Models\Catalog;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -25,11 +24,10 @@ class StorefrontController extends Controller
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'catalogo' => ['nullable', 'integer', 'min:1'],
             'categoria' => ['nullable', 'integer', 'min:1'],
             'orden' => ['nullable', 'in:recientes,nombre,precio_asc,precio_desc'],
         ]);
-        $products = $this->availableProducts()->with('category.catalog');
+        $products = $this->availableProducts()->with('category');
         if ($q = trim($filters['q'] ?? '')) {
             $products->where(function ($query) use ($q) {
                 $query->where('name', 'like', '%'.$q.'%')->orWhere('description', 'like', '%'.$q.'%')->orWhere('sku', 'like', '%'.$q.'%');
@@ -38,9 +36,6 @@ class StorefrontController extends Controller
         if ($category = $filters['categoria'] ?? null) {
             $products->where('category_id', $category);
         }
-        if ($catalog = $filters['catalogo'] ?? null) {
-            $products->whereHas('category', fn ($query) => $query->where('catalog_id', $catalog));
-        }
         match ($filters['orden'] ?? 'recientes') {
             'nombre' => $products->orderBy('name'),
             'precio_asc' => $products->orderBy('price_cents')->orderBy('id'),
@@ -48,11 +43,8 @@ class StorefrontController extends Controller
             default => $products->orderBy('id'),
         };
         return view('shop.catalog', [
-            'products' => $products->paginate(12)->withQueryString(),
-            'catalogs' => Catalog::query()->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(),
-            'categories' => Category::query()->where('is_active', true)
-                ->where(fn ($query) => $query->whereNull('catalog_id')->orWhereHas('catalog', fn ($catalog) => $catalog->where('is_active', true)))
-                ->when($catalog, fn ($query) => $query->where('catalog_id', $catalog))->orderBy('name')->get(),
+            'products' => $products->paginate(12)->appends($filters),
+            'categories' => Category::query()->where('is_active', true)->orderBy('name')->get(),
             'filters' => $filters,
         ]);
     }
@@ -60,7 +52,7 @@ class StorefrontController extends Controller
     public function product(Product $product): View
     {
         abort_unless($this->availableProducts()->whereKey($product->id)->exists(), 404);
-        $product->load('category.catalog');
+        $product->load('category');
         $related = $this->availableProducts()->where('category_id', $product->category_id)->whereKeyNot($product->id)->limit(4)->get();
         return view('shop.product', compact('product', 'related'));
     }
@@ -227,8 +219,7 @@ class StorefrontController extends Controller
 
     private function availableProducts()
     {
-        return Product::query()->where('is_active', true)->whereHas('category', fn ($category) => $category->where('is_active', true)
-            ->where(fn ($query) => $query->whereNull('catalog_id')->orWhereHas('catalog', fn ($catalog) => $catalog->where('is_active', true))));
+        return Product::query()->available();
     }
 
     private function cartSessionKey(Request $request): string
@@ -256,7 +247,7 @@ class StorefrontController extends Controller
     private function cartData(Request $request): array
     {
         $quantities = $this->quantities($request);
-        $products = Product::query()->with('category.catalog')->whereIn('id', array_keys($quantities))->get()->keyBy('id');
+        $products = Product::query()->with('category')->whereIn('id', array_keys($quantities))->get()->keyBy('id');
         $availableIds = $this->availableProducts()->whereIn('id', array_keys($quantities))->pluck('id')->all();
         $items = [];
         $subtotalCents = 0;

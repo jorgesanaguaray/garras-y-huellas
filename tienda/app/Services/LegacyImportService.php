@@ -1,7 +1,7 @@
 <?php
 namespace App\Services;
 
-use App\Models\{AuditEvent, Catalog, Category, InventoryMovement, Order, Product, StoreSetting, User};
+use App\Models\{AuditEvent, Category, InventoryMovement, Order, Product, StoreSetting, User};
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -28,11 +28,10 @@ class LegacyImportService
                 'mission'=>'Acercar productos para mascotas con información clara, atención cercana y una experiencia de compra sencilla.',
                 'vision'=>'Ser una tienda digital de confianza para quienes comparten su vida con perros y gatos.',
             ]);
-            $catalog=Catalog::firstOrCreate(['slug'=>'mascotas'],['name'=>'Productos para mascotas','description'=>'Alimentos y accesorios para perros y gatos.','is_active'=>true]);
             $categoryMap=[];
             if ($legacy) {
                 foreach (DB::connection('legacy')->table('categorias_comercio')->orderBy('id_categoria')->get() as $row) {
-                    $categoryMap[$row->id_categoria]=Category::firstOrCreate(['slug'=>Str::slug($row->nombre)],['catalog_id'=>$catalog->id,'name'=>$row->nombre,'is_active'=>true]);
+                    $categoryMap[$row->id_categoria]=Category::firstOrCreate(['slug'=>Str::slug($row->nombre)],['name'=>$row->nombre,'is_active'=>true]);
                 }
                 $legacyProducts=DB::connection('legacy')->table('productos_comercio')->orderBy('id_producto')->get();
                 $productMap=[];
@@ -50,10 +49,10 @@ class LegacyImportService
                 $this->legacyAdmin();
                 $this->legacyOrders($productMap);
             } else {
-                $this->fallbackProducts($catalog);
+                $this->fallbackProducts();
             }
             $this->ownerFromEnvironment();
-            return ['legacy'=>$legacy,'catalogs'=>Catalog::count(),'categories'=>Category::count(),'products'=>Product::count(),'orders'=>Order::count(),'administrators'=>User::where('role','admin')->count()];
+            return ['legacy'=>$legacy,'categories'=>Category::count(),'products'=>Product::count(),'orders'=>Order::count(),'administrators'=>User::where('role','admin')->count()];
         }, 3);
     }
 
@@ -122,10 +121,10 @@ class LegacyImportService
         });
     }
 
-    private function fallbackProducts(Catalog $catalog): void
+    private function fallbackProducts(): void
     {
         $categories=[];
-        foreach (['Alimentos','Accesorios'] as $name) { $categories[$name]=Category::firstOrCreate(['slug'=>Str::slug($name)],['catalog_id'=>$catalog->id,'name'=>$name,'is_active'=>true]); }
+        foreach (['Alimentos','Accesorios'] as $name) { $categories[$name]=Category::firstOrCreate(['slug'=>Str::slug($name)],['name'=>$name,'is_active'=>true]); }
         $rows=[
             ['Alimentos','ALI-PERRO-ADULTO','Alimento para perro adulto 2 kg','Pro-can Adultos, receta original de pollo para razas medianas y grandes. Presentación de 2 kg.',1850,24],
             ['Alimentos','ALI-GATO-ADULTO','Alimento para gato adulto 1 kg','Master Cat para gatos adultos, sabor carne. Venta por 1 kg; imagen referencial de un empaque de 20 kg.',1275,30],

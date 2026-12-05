@@ -17,7 +17,7 @@ class Product extends Model
     public function orderItems(): HasMany { return $this->hasMany(OrderItem::class); }
     public function scopeAvailable(Builder $query): Builder
     {
-        return $query->where('is_active', true)->whereHas('category', fn (Builder $q) => $q->where('is_active', true)->where(fn (Builder $q) => $q->whereNull('catalog_id')->orWhereHas('catalog', fn (Builder $c) => $c->where('is_active',true))));
+        return $query->where('is_active', true)->whereHas('category', fn (Builder $q) => $q->where('is_active', true));
     }
     public function imageUrl(): string
     {

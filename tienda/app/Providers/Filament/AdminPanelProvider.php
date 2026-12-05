@@ -6,7 +6,6 @@ use App\Filament\Middleware\EnsureAdministrator;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\AdministratorResource;
 use App\Filament\Resources\AuditEventResource;
-use App\Filament\Resources\CatalogResource;
 use App\Filament\Resources\CategoryResource;
 use App\Filament\Resources\CustomerResource;
 use App\Filament\Resources\EmailDeliveryResource;
@@ -43,7 +42,7 @@ class AdminPanelProvider extends PanelProvider
             ->colors(['primary' => Color::hex('#2d604b')])
             ->sidebarCollapsibleOnDesktop()
             ->resources([
-                CatalogResource::class, CategoryResource::class, ProductResource::class, InventoryMovementResource::class,
+                CategoryResource::class, ProductResource::class, InventoryMovementResource::class,
                 OrderResource::class, CustomerResource::class, PaymentAttemptResource::class,
                 StoreSettingResource::class, EmailDeliveryResource::class, AuditEventResource::class, AdministratorResource::class,
             ])

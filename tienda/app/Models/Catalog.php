@@ -3,6 +3,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** Historical records retained for compatibility; no longer part of shop classification. */
 class Catalog extends Model
 {
     protected $guarded = ['id'];

@@ -39,7 +39,7 @@
     <section class="values-section" aria-labelledby="about-shopping-title">
         <div class="section-heading"><div><span class="eyebrow">LA EXPERIENCIA GARRAS Y HUELLAS</span><h2 id="about-shopping-title">Qué encontrarás en nuestra tienda</h2></div></div>
         <div class="values-grid">
-            <article>@include('shop.partials.icon', ['name' => 'search'])<h3>Alimentos y accesorios</h3><p>Explora los catálogos y categorías, busca un producto y consulta su descripción, presentación, precio y existencias antes de elegir.</p></article>
+            <article>@include('shop.partials.icon', ['name' => 'search'])<h3>Alimentos y accesorios</h3><p>Explora las categorías, busca un producto y consulta su descripción, presentación, precio y existencias antes de elegir.</p></article>
             <article>@include('shop.partials.icon', ['name' => 'cart'])<h3>Un carrito para ti</h3><p>Agrega tus favoritos, ajusta las cantidades o retira artículos. Revisa el total y confirma tus datos antes de registrar el pedido.</p></article>
             <article>@include('shop.partials.icon', ['name' => 'check'])<h3>Tus pedidos, a mano</h3><p>Consulta desde tu cuenta el número, los artículos, el importe y el estado de cada compra. El historial conserva el detalle aunque el catálogo cambie.</p></article>
         </div>

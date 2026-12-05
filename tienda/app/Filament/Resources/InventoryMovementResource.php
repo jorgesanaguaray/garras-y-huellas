@@ -18,7 +18,7 @@ class InventoryMovementResource extends AdminResource
     protected static ?string $slug = 'movimientos-inventario';
     protected static ?string $modelLabel = 'movimiento';
     protected static ?string $pluralModelLabel = 'Movimientos de inventario';
-    protected static string|\UnitEnum|null $navigationGroup = 'Catálogo e inventario';
+    protected static string|\UnitEnum|null $navigationGroup = 'Productos e inventario';
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrows-right-left';
     protected static ?int $navigationSort = 4;
 

@@ -5,13 +5,12 @@ namespace Tests\Feature;
 use App\Filament\Resources\AdministratorResource;
 use App\Filament\Resources\CustomerResource;
 use App\Filament\Resources\ProductResource;
-use App\Filament\Resources\CatalogResource\Pages\ManageCatalogs;
 use App\Filament\Resources\CategoryResource\Pages\ManageCategories;
 use App\Filament\Resources\ProductResource\Pages\ManageProducts;
 use App\Filament\Resources\OrderResource\Pages\ManageOrders;
 use App\Filament\Resources\EmailDeliveryResource\Pages\ManageEmailDeliveries;
 use App\Filament\Resources\AdministratorResource\Pages\ManageAdministrators;
-use App\Models\{AuditEvent, Catalog, Category, EmailDelivery, InventoryMovement, Product, StoreSetting, User};
+use App\Models\{AuditEvent, Category, EmailDelivery, InventoryMovement, Product, StoreSetting, User};
 use App\Services\CheckoutService;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -42,8 +41,7 @@ class AdminPanelTest extends TestCase
 
     private function category(): Category
     {
-        $catalog = Catalog::create(['name' => 'Mascotas', 'slug' => 'mascotas', 'is_active' => true]);
-        return Category::create(['catalog_id' => $catalog->id, 'name' => 'Accesorios', 'slug' => 'accesorios', 'is_active' => true]);
+        return Category::create(['name' => 'Accesorios', 'slug' => 'accesorios', 'is_active' => true]);
     }
 
     private function product(int $stock = 8): Product
@@ -69,24 +67,30 @@ class AdminPanelTest extends TestCase
     {
         $this->admin();
         $this->product();
-        foreach (['', '/catalogos', '/categorias', '/productos', '/pedidos', '/clientes', '/administradores',
+        foreach (['', '/categorias', '/productos', '/pedidos', '/clientes', '/administradores',
                   '/movimientos-inventario', '/pagos-de-prueba', '/correos', '/actividad', '/mi-tienda'] as $path) {
             $this->get('/admin' . $path)->assertOk();
         }
     }
 
-    public function test_catalog_and_category_are_created_through_panel_forms(): void
+    public function test_categories_are_created_without_a_catalog_through_panel_forms(): void
     {
         $this->admin();
-        Livewire::test(ManageCatalogs::class)->callAction(TestAction::make('create'), data: [
-            'name' => 'Paseos', 'description' => 'Productos para salir', 'sort_order' => 2, 'is_active' => true,
-        ])->assertHasNoActionErrors();
-        $catalog = Catalog::where('name', 'Paseos')->firstOrFail();
         Livewire::test(ManageCategories::class)->callAction(TestAction::make('create'), data: [
-            'name' => 'Correas', 'catalog_id' => $catalog->id, 'description' => 'Correas de paseo', 'is_active' => true,
+            'name' => 'Correas', 'description' => 'Correas de paseo', 'is_active' => true,
         ])->assertHasNoActionErrors();
-        $this->assertDatabaseHas('categories', ['name' => 'Correas', 'catalog_id' => $catalog->id]);
+        $this->assertDatabaseHas('categories', ['name' => 'Correas', 'catalog_id' => null]);
+        $this->assertDatabaseCount('catalogs', 0);
         $this->assertDatabaseHas('audit_events', ['event' => 'admin.created']);
+    }
+
+    public function test_catalog_management_is_no_longer_available_in_the_panel(): void
+    {
+        $this->admin();
+        $this->get('/admin/categorias')->assertOk()->assertDontSee('Catálogos');
+        $this->get('/admin/catalogos')->assertNotFound();
+        $this->assertFalse(collect(Filament::getPanel('admin')->getResources())
+            ->contains(fn (string $resource): bool => $resource::getSlug() === 'catalogos'));
     }
 
     public function test_product_panel_creates_price_and_stock_history_without_accepting_direct_stock_edits(): void
