@@ -105,6 +105,9 @@ class OrderResource extends AdminResource
                 ->when($data['until'] ?? null, fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date))),
         ])->recordActions([
             ViewAction::make()->label('Ver detalle'),
+            Action::make('download_invoice')->label('Descargar factura PDF')->icon('heroicon-o-arrow-down-tray')
+                ->authorize(fn (): bool => PanelTools::isAdministrator())
+                ->url(fn (Order $record): string => route('orders.invoice', $record)),
             Action::make('change_status')->label('Cambiar estado')->icon('heroicon-o-arrow-path')
                 ->authorize(fn (): bool => PanelTools::isAdministrator())
                 ->visible(fn (Order $record): bool => $record->user_id !== null && ! in_array($record->status, ['cancelled', 'delivered'], true))

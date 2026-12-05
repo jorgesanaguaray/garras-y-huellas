@@ -13,7 +13,7 @@ Los correos están desactivados por decisión del propietario. Se puede comprar 
 1. **Categorías:** crea las familias de productos, como Alimentos, Accesorios o Juguetes. Solo necesitas indicar nombre, descripción y disponibilidad.
 2. **Productos:** agrega nombre, código único, categoría, precio, descripción, fotografía y existencias iniciales. Desactiva su disponibilidad para ocultarlo de la tienda.
 3. **Ajustar existencias:** introduce el nuevo total y un motivo. Movimientos de inventario conserva el saldo anterior, posterior y responsable.
-4. **Pedidos:** consulta contacto, dirección, artículos, cantidades, precios históricos y total. Avanza de confirmado a en preparación, enviado y entregado. Cancelar devuelve stock una sola vez. El cliente solo puede cancelar su propio pedido antes de la preparación.
+4. **Pedidos:** consulta contacto, dirección, artículos, cantidades, precios históricos y total. **Descargar factura PDF** descarga el documento de ese pedido. Avanza de confirmado a en preparación, enviado y entregado. Cancelar devuelve stock una sola vez. El cliente solo puede cancelar su propio pedido antes de la preparación.
 5. **Clientes y Administradores:** consulta cuentas, desactiva accesos y restablece contraseñas. La gestión de administradores no está disponible para clientes.
 6. **Pagos de prueba, Correos y Actividad:** revisa resultados y acciones sin consultar código ni tablas de MySQL.
 7. **Configuración de la tienda:** edita textos comerciales, contacto, misión, visión y logotipo.
@@ -28,7 +28,7 @@ La compra muestra el subtotal, las bases por tarifa, el IVA, el costo final de e
 
 El cliente elige retiro, envío local o envío nacional. Los envíos requieren dirección, ciudad y provincia; puede añadir instrucciones de entrega. Los plazos son estimados de la tienda, no un seguimiento de transportista. Los importes se recalculan en el servidor; si cambian después de abrir la compra, el cliente debe revisar y volver a confirmar el total actualizado.
 
-Cada pedido conserva los precios, tarifas e importes con los que se confirmó. Los pedidos anteriores a esta mejora mantienen sus totales y muestran que el IVA no fue desglosado. La constancia imprimible y el detalle del panel utilizan esos importes guardados; no son una factura electrónica del SRI. Los correos permanecen desactivados.
+Cada pedido conserva los precios, tarifas e importes con los que se confirmó. Los pedidos anteriores a esta mejora mantienen sus totales y muestran que el IVA no fue desglosado. La constancia imprimible, la factura PDF y el detalle del panel utilizan esos importes guardados; no son una factura electrónica del SRI. Los correos permanecen desactivados.
 
 Referencias de la configuración inicial: [SRI, alimentos nutricionales para mascotas con IVA 0%](https://www.sri.gob.ec/detalle-noticias?idnoticia=1125&marquesina=1) y [SRI, circular sobre la tarifa general de 15%](https://www.sri.gob.ec/o/sri-portlet-biblioteca-alfresco-internet/descargar?id=236482f4-6125-42fd-b073-62c99d08233d&nombre=NAC-DGECCGC25-00000006.pdf).
 
@@ -47,6 +47,16 @@ En el carrito, cambia la cantidad con el campo numérico o los botones de cantid
 Confirma los datos de entrega. Tarjeta ficticia aprobada: **4242 4242 4242 4242**. Tarjeta ficticia rechazada: **4000 0000 0000 0002**. Usa fecha futura y código de tres cifras. Solo se admiten estas tarjetas de prueba; no uses tarjetas bancarias reales.
 
 No existe cobro bancario. Una aprobación guarda el pedido y reduce inventario en una transacción; un rechazo no crea pedido ni reduce stock. Repetir la misma confirmación no duplica la compra. No se conservan el número completo de tarjeta ni el código de seguridad. El cliente consulta sus compras en Mis pedidos.
+
+## Descargar factura PDF
+
+Desde **Mis pedidos**, abre **Ver pedido** y pulsa **Descargar factura PDF**. El navegador descarga directamente un archivo llamado `Factura-NUMERO-DEL-PEDIDO.pdf`. También puedes seguir usando **Imprimir constancia**.
+
+El administrador dispone de **Descargar factura PDF** en cada fila de **Administración → Pedidos**, incluidos los pedidos históricos. El documento contiene los datos de la tienda, el cliente y la entrega; los artículos y cantidades; los precios guardados; el IVA, envío y total; el estado del pedido y los números de página. Los pedidos cancelados se identifican claramente. Los importes antiguos se conservan sin recalcular impuestos con las tarifas actuales.
+
+Cada cliente solo puede descargar sus propios pedidos y los administradores activos pueden descargar los pedidos de la tienda. Los PDF se generan al solicitarlos, sin guardar copias en una carpeta pública y sin enviar correos.
+
+El documento se identifica como **Factura de demostración**, porque los pagos son simulados. No es un comprobante tributario ni acredita un cobro bancario.
 
 ## Instalación local
 

@@ -6,7 +6,7 @@
     <div class="print-only print-store-heading"><strong>{{ $storeSettings->name }}</strong><p>Constancia de pedido · Pago simulado</p></div>
     <div class="page-heading heading-with-action">
         <div><span class="eyebrow">CADA DETALLE, EN SU LUGAR</span><h1>Tu pedido {{ $order->number }}</h1><p>Registrado el {{ $order->created_at->format('d/m/Y · H:i') }}.</p></div>
-        <div class="order-heading-actions"><span class="status-badge status-{{ $order->status }}">{{ $order->status_label }}</span><button type="button" class="button button-secondary print-order" data-print-order>Imprimir constancia</button></div>
+        <div class="order-heading-actions"><span class="status-badge status-{{ $order->status }}">{{ $order->status_label }}</span><a href="{{ route('orders.invoice', $order) }}" class="button button-primary print-order" download>Descargar factura PDF</a><button type="button" class="button button-secondary print-order" data-print-order>Imprimir constancia</button></div>
     </div>
     @php($steps = ['confirmed' => 'Confirmado', 'preparing' => 'En preparación', 'shipped' => 'Enviado', 'delivered' => 'Entregado'])
     @if($order->status !== 'cancelled')
@@ -60,7 +60,7 @@
         </section>
         <aside class="order-side">
             <section class="side-card"><span class="side-card-icon">@include('shop.partials.icon', ['name' => 'card'])</span><h2>Pago simulado</h2><p>Tarjeta de prueba terminada en <strong>{{ $order->payment_last_four ?: '—' }}</strong>.</p><span class="status-badge status-approved">Aprobado en modo de prueba</span><p class="muted">No se realizó ningún cobro bancario.</p></section>
-            <section class="side-card"><h2>Tu constancia, siempre a mano</h2>
+            <section class="side-card"><h2>Tu documento, siempre a mano</h2><p>Descarga la factura de demostración en PDF o imprime la constancia desde los botones del pedido.</p>
                 @if($order->pricing_version >= 2)<p>El importe, IVA y entrega de este pedido quedan guardados tal como los confirmaste.</p>@else<p>Este pedido conserva sus importes originales y su estado para que puedas consultarlos.</p>@endif
                 @if(!config('shop.mail_enabled', false))<p class="small-note">El envío de correos está desactivado temporalmente. Consulta aquí las novedades de tu pedido.</p>@endif
                 <a href="{{ route('orders') }}" class="inline-link">Ver mis pedidos @include('shop.partials.icon', ['name' => 'arrow'])</a>

@@ -35,6 +35,7 @@ Route::middleware(['auth', 'shop.active'])->group(function (): void {
     Route::get('/comprar', [StorefrontController::class, 'checkout'])->block(60, 10)->name('checkout');
     Route::post('/comprar', [StorefrontController::class, 'placeOrder'])->middleware('throttle:10,1')->block(60, 10)->name('checkout.store');
     Route::get('/mis-pedidos', [StorefrontController::class, 'orders'])->name('orders');
+    Route::get('/mis-pedidos/{order}/factura.pdf', \App\Http\Controllers\InvoiceController::class)->middleware('throttle:30,1')->name('orders.invoice');
     Route::get('/mis-pedidos/{order}', [StorefrontController::class, 'order'])->name('orders.show');
     Route::post('/mis-pedidos/{order}/cancelar', [StorefrontController::class, 'cancel'])->middleware('throttle:10,1')->name('orders.cancel');
     Route::get('/mi-cuenta', [StorefrontController::class, 'profile'])->name('profile');

@@ -67,3 +67,11 @@ El acceso al carrito es un único botón flotante, visible incluso con cero unid
 La prueba local escribió dos alimentos y tres pelotas sin pulsar «Agregar»: el contador pasó a cinco unidades y el carrito mostró subtotal USD 54,25, IVA USD 2,59 y total USD 56,84. Desde el detalle de la pelota se cambió a cuatro y el contador pasó a seis; elegir cero la retiró y dejó dos unidades. También se verificó la eliminación desde el carrito y se retiraron todos los artículos utilizados en la prueba, sin crear pedidos ni modificar existencias. La consola no registró errores.
 
 Las regresiones cubren cantidades rápidas, varios productos, ediciones mientras hay peticiones pendientes, restauración de páginas, sesiones vencidas y recuperación de conexión sin repetir escrituras. Una entrada temporalmente vacía durante el guardado no se convierte en una eliminación, y una caída de existencias permite corregir o retirar el artículo sin bloquear indefinidamente el carrito flotante.
+
+## Descarga de factura PDF
+
+Se aprobaron 102 pruebas PHP (1196 aserciones), incluidas nueve pruebas de descarga e interfaz. Se verificaron archivos PDF reales, encabezados privados y nombres seguros, acceso del propietario, denegación a otros clientes y cuentas desactivadas, acceso del administrador a pedidos históricos, escape de textos e importes guardados. Descargar el documento no cambió pedidos, artículos, pagos ni inventario.
+
+La revisión visual utilizó datos ficticios en SQLite en memoria, sin modificar la base comercial. Se generaron pedidos normales, cancelados, históricos y de 40 artículos. Los tres primeros quedaron en una página y el de 40 artículos en cuatro, con encabezados de tabla repetidos, numeración y pie en todas las páginas. La extracción comprobó que ningún carácter quedara fuera de los límites del papel; también se revisaron todas las páginas renderizadas como imágenes.
+
+Desde **Mis pedidos** en el navegador local se descargó `Factura-GH-261205-B237F79EAE.pdf`: firma `%PDF-`, una página, número correcto, total guardado USD 30,11 y aviso de pedido cancelado. La página del pedido permaneció abierta y la consola no registró errores. El documento está rotulado como factura de demostración y pago simulado.
