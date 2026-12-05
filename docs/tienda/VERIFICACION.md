@@ -57,3 +57,13 @@ Se aprobaron 91 pruebas PHP (1083 aserciones) y 14 pruebas JavaScript. Elegir 0 
 Las pruebas del navegador local añadieron dos alimentos y tres pelotas. Poner la pelota en 0 desde el catálogo la eliminó automáticamente: el contador pasó de cinco a dos y el carrito conservó únicamente los alimentos, con total USD 37,00. Dos pulsaciones de «−» en el alimento del carrito lo llevaron a 0 y mostraron el carrito vacío. Al volver al catálogo, ambos selectores mostraron 0 y la consola no registró errores.
 
 Las regresiones JavaScript verifican que un campo temporalmente vacío no se interprete como cero, que un cambio de 0 a una cantidad positiva antes de guardarse cancele la eliminación pendiente y que elegir 0 mientras se añade un producto espere a la primera petición antes de retirarlo. No se reintentan añadidos de forma automática después de una pérdida de conexión.
+
+## Cantidades automáticas y carrito flotante
+
+Se aprobaron 93 pruebas PHP (1125 aserciones) y 22 pruebas JavaScript. El catálogo y el detalle guardan cada cantidad válida automáticamente después de una breve pausa al editar. No muestran botones normales de agregar ni actualizar; los botones manuales se conservan únicamente como alternativa sin JavaScript. Las cantidades se envían como totales y las respuestas del servidor actualizan el contador, sin duplicar unidades.
+
+El acceso al carrito es un único botón flotante, visible incluso con cero unidades. Se mantiene dentro de la pantalla al desplazarse, muestra las unidades guardadas y avisa mientras se están guardando cambios. Se comprobó su posición fija en el navegador local y en una vista móvil de 390 × 844, sin desbordamiento horizontal.
+
+La prueba local escribió dos alimentos y tres pelotas sin pulsar «Agregar»: el contador pasó a cinco unidades y el carrito mostró subtotal USD 54,25, IVA USD 2,59 y total USD 56,84. Desde el detalle de la pelota se cambió a cuatro y el contador pasó a seis; elegir cero la retiró y dejó dos unidades. También se verificó la eliminación desde el carrito y se retiraron todos los artículos utilizados en la prueba, sin crear pedidos ni modificar existencias. La consola no registró errores.
+
+Las regresiones cubren cantidades rápidas, varios productos, ediciones mientras hay peticiones pendientes, restauración de páginas, sesiones vencidas y recuperación de conexión sin repetir escrituras. Una entrada temporalmente vacía durante el guardado no se convierte en una eliminación, y una caída de existencias permite corregir o retirar el artículo sin bloquear indefinidamente el carrito flotante.

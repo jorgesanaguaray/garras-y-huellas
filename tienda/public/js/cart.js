@@ -46,7 +46,7 @@
 
     function selectionState(form) {
         if (!selectionStates.has(form)) {
-            selectionStates.set(form, { confirmed: Number(form.dataset.cartConfirmedQuantity || 0), revision: 0, dirty: false, zeroTimer: null, zeroQueued: false });
+            selectionStates.set(form, { confirmed: Number(form.dataset.cartConfirmedQuantity || 0), revision: 0, dirty: false, timer: null, queued: false, inFlightQuantity: null, restorePending: false });
         }
         return selectionStates.get(form);
     }
@@ -55,7 +55,7 @@
         const input = form.querySelector('input[name="quantity"]');
         if (!input) return;
         const state = selectionState(form);
-        const saving = form.dataset.cartPending === 'true' || state.zeroQueued;
+        const saving = state.queued;
         const button = form.querySelector('button[type="submit"]');
         if (button) button.disabled = saving || input.disabled || Number(input.value) === 0 || Boolean(quantityError(input));
         const label = form.querySelector('[data-cart-button-label]');
@@ -63,28 +63,57 @@
         updateStepper(input);
     }
 
-    function isZeroSelection(input) {
-        return /^0+$/.test(input.value) && !quantityError(input);
+    function selectionFeedback(form, message, error = false) {
+        const output = form.querySelector('[data-cart-feedback]');
+        if (output) {
+            output.textContent = message;
+            output.classList.toggle('is-error', error);
+        }
+        const input = form.querySelector('input[name="quantity"]');
+        if (input) {
+            if (error) input.setAttribute('aria-invalid', 'true');
+            else input.removeAttribute('aria-invalid');
+        }
     }
 
-    function selectionRemovalPending() {
-        return [...selectionStates.values()].some(state => state.zeroTimer !== null || state.zeroQueued);
+    function selectionPending() {
+        return [...selectionStates.values()].some(state => state.dirty || state.timer !== null || state.queued);
     }
 
-    function scheduleSelectionRemoval(form) {
+    function scheduleSelection(form, delay = 300) {
         const state = selectionState(form);
         const input = form.querySelector('input[name="quantity"]');
-        clearTimeout(state.zeroTimer);
-        state.zeroTimer = null;
-        if (!input || !isZeroSelection(input) || state.zeroQueued || unsynchronized
-            || (state.confirmed === 0 && form.dataset.cartPending !== 'true')) return;
-        const feedback = form.querySelector('[data-cart-feedback]');
-        if (feedback) { feedback.textContent = 'Eliminando del carrito…'; feedback.classList.remove('is-error'); }
-        state.zeroTimer = setTimeout(() => {
-            state.zeroTimer = null;
-            addProduct(form, { automaticZero: true });
+        clearTimeout(state.timer);
+        state.timer = null;
+        if (!input || input.disabled || !state.dirty || state.queued || unsynchronized || quantityError(input)) return;
+        state.timer = setTimeout(() => {
+            state.timer = null;
+            saveSelection(form);
             updateBusy();
-        }, 300);
+        }, delay);
+    }
+
+    function selectionChanged(form, commit = false) {
+        const state = selectionState(form);
+        const input = form.querySelector('input[name="quantity"]');
+        state.revision += 1;
+        clearTimeout(state.timer);
+        state.timer = null;
+        const error = quantityError(input);
+        state.restorePending = false;
+        if (error && commit) {
+            input.value = String(state.inFlightQuantity ?? state.confirmed);
+            state.restorePending = state.inFlightQuantity !== null;
+            state.dirty = false;
+            selectionFeedback(form, error, true);
+        } else {
+            state.dirty = input.value !== String(state.confirmed);
+            selectionFeedback(form, state.dirty ? 'Pendiente de guardar…' : state.confirmed > 0
+                ? `${state.confirmed} ${state.confirmed === 1 ? 'unidad en tu carrito' : 'unidades en tu carrito'}` : 'Cambia la cantidad para agregarlo.');
+            if (!error) scheduleSelection(form);
+        }
+        updateAddControls(form);
+        updateBusy();
     }
 
     function syncSelections(data, context) {
@@ -96,14 +125,24 @@
             const line = lines.get(form.dataset.productId);
             state.confirmed = Number(line?.quantity || 0);
             form.dataset.cartConfirmedQuantity = String(state.confirmed);
+            const previousMaximum = Number(input.max);
             if (line) {
                 input.max = Number(line.max_quantity);
-                input.disabled = Number(line.max_quantity) < 1;
+                // An unavailable item already in the cart can still be set to zero.
+                input.disabled = false;
             }
             const mayReplaceValue = context.resetEdits || (context.selectionForm === form
-                ? state.revision === context.selectionRevision : !state.dirty);
+                ? state.revision === context.selectionRevision || state.restorePending : !state.dirty && !state.queued);
             if (mayReplaceValue) input.value = String(state.confirmed);
             state.dirty = input.value !== String(state.confirmed);
+            if (line && Number(input.max) < previousMaximum && state.dirty && input.value !== '' && quantityError(input)) {
+                input.value = String(state.inFlightQuantity ?? state.confirmed);
+                state.dirty = false;
+                state.restorePending = state.inFlightQuantity !== null;
+                clearTimeout(state.timer);
+                state.timer = null;
+                selectionFeedback(form, 'Las existencias cambiaron. Revisa la disponibilidad o elige 0 para retirar el producto.', true);
+            }
             updateAddControls(form);
         });
     }
@@ -143,7 +182,7 @@
     }
 
     function updateBusy() {
-        const busy = unsynchronized || pending > 0 || selectionRemovalPending() || [...rowStates.values()].some(state => state.dirty || state.queued || state.removing);
+        const busy = unsynchronized || pending > 0 || selectionPending() || [...rowStates.values()].some(state => state.dirty || state.queued || state.removing);
         document.querySelectorAll('[data-cart-checkout], [data-cart-link]').forEach(link => {
             link.classList.toggle('is-disabled', busy);
             link.setAttribute('aria-disabled', String(busy));
@@ -158,11 +197,15 @@
             status.classList.toggle('is-pending', busy);
         }
         notice.querySelector('[data-cart-retry]').disabled = pending > 0;
+        const units = Number(document.querySelector('[data-cart-count]')?.textContent || 0);
+        document.querySelectorAll('[data-cart-floating-status]').forEach(status => {
+            status.textContent = unsynchronized ? 'Revisar conexión' : busy ? 'Guardando…' : `${units} ${units === 1 ? 'unidad' : 'unidades'}`;
+        });
         if (!busy && reconcileNeeded && !reconcileQueued && !reconcileScheduled) {
             reconcileScheduled = true;
             setTimeout(() => {
                 reconcileScheduled = false;
-                if (reconcileNeeded && !reconcileQueued && !pending && !selectionRemovalPending()
+                if (reconcileNeeded && !reconcileQueued && !pending && !selectionPending()
                     && ![...rowStates.values()].some(state => state.dirty || state.queued || state.removing)) reconcile();
             }, 0);
         }
@@ -389,57 +432,56 @@
         });
     }
 
-    async function addProduct(form, { automaticZero = false } = {}) {
-        if (unsynchronized) { notify('Comprueba el carrito con «Revisar carrito» antes de agregar más productos.', true); return; }
+    function saveSelection(form) {
         const state = selectionState(form);
-        if (automaticZero ? state.zeroQueued : form.dataset.cartPending === 'true' || state.zeroQueued) return;
         const input = form.querySelector('input[name="quantity"]');
-        if (!input || (automaticZero ? !isZeroSelection(input) : input.disabled || Number(input.value) < 1 || quantityError(input))) {
-            updateAddControls(form);
-            return;
-        }
-        if (!automaticZero && !form.reportValidity()) return;
-        let selectionRevision = state.revision;
-        let body = automaticZero ? null : new FormData(form);
-        const feedback = form.querySelector('[data-cart-feedback]');
-        if (automaticZero) state.zeroQueued = true;
-        form.dataset.cartPending = 'true';
-        form.setAttribute('aria-busy', 'true');
-        updateAddControls(form);
-        if (feedback) { feedback.textContent = ''; feedback.classList.remove('is-error'); }
+        if (!input || !input.isConnected || input.disabled || unsynchronized || state.queued || !state.dirty || quantityError(input)) return;
+        state.queued = true;
         enqueue(async () => {
+            let selectionRevision = null;
             try {
-                if (unsynchronized) throw new Error('Comprueba el carrito con «Revisar carrito» antes de agregar más productos.');
-                if (automaticZero) {
-                    // Recheck the latest intent after earlier writes have finished.
-                    if (!isZeroSelection(input) || state.confirmed === 0) return;
-                    selectionRevision = state.revision;
-                    body = new FormData(form);
-                    body.set('quantity', '0');
-                    body.set('quantity_mode', 'total');
+                if (!input.isConnected || input.disabled || unsynchronized || quantityError(input)) return;
+                const quantity = Number(input.value);
+                if (quantity === state.confirmed) {
+                    input.value = String(quantity);
+                    state.dirty = false;
+                    return;
                 }
+                selectionRevision = state.revision;
+                state.inFlightQuantity = quantity;
+                const body = new FormData(form);
+                body.set('quantity', String(quantity));
+                body.set('quantity_mode', 'total');
+                form.dataset.cartPending = 'true';
+                form.setAttribute('aria-busy', 'true');
+                selectionFeedback(form, quantity === 0 ? 'Eliminando del carrito…' : 'Guardando cantidad…');
+                updateAddControls(form);
                 const result = await request(form.action, body);
                 applyPayload(result, { selectionForm: form, selectionRevision });
-                const message = result.data.message || 'Producto agregado. Puedes seguir eligiendo y abrir el carrito cuando estés listo.';
-                if (feedback) feedback.textContent = state.confirmed === 0 ? 'Producto eliminado del carrito' : `${state.confirmed} ${state.confirmed === 1 ? 'unidad en tu carrito' : 'unidades en tu carrito'}`;
-                notify(message);
+                if (state.revision === selectionRevision || state.restorePending) {
+                    selectionFeedback(form, state.confirmed === 0 ? 'Producto eliminado del carrito' : `${state.confirmed} ${state.confirmed === 1 ? 'unidad en tu carrito' : 'unidades en tu carrito'}`);
+                }
                 announceChange();
             } catch (error) {
-                const recovered = (error.uncertain || error.status === 422) && await recoverState();
-                if (automaticZero && state.revision === selectionRevision) {
+                const recovered = (error.uncertain || error.status === 422 || error.status === 404)
+                    && await recoverState({ selectionForm: form, selectionRevision });
+                if (state.revision === selectionRevision || state.restorePending) {
                     input.value = String(state.confirmed);
                     state.dirty = false;
                 }
-                const message = recovered && error.uncertain ? 'Revisamos el carrito después del problema de conexión. Comprueba las cantidades antes de volver a guardar.' : error.message;
-                if (feedback) { feedback.textContent = message; feedback.classList.add('is-error'); }
+                const message = recovered && error.uncertain ? 'Revisamos el carrito después del problema de conexión. Comprueba las cantidades guardadas.' : error.message;
+                selectionFeedback(form, message, true);
                 notify(message, true);
             } finally {
-                if (automaticZero) state.zeroQueued = false;
+                state.queued = false;
+                state.inFlightQuantity = null;
+                state.restorePending = false;
                 delete form.dataset.cartPending;
                 form.removeAttribute('aria-busy');
                 updateAddControls(form);
-                // A user can choose zero while the original addition is in flight.
-                if (!automaticZero && isZeroSelection(input) && state.confirmed > 0) scheduleSelectionRemoval(form);
+                // Save only a newer user edit; a failed request never retries itself.
+                if (selectionRevision !== null && state.revision !== selectionRevision && state.dirty
+                    && input.isConnected && !quantityError(input) && !unsynchronized) scheduleSelection(form, 0);
                 updateBusy();
             }
         });
@@ -485,7 +527,13 @@
 
     document.addEventListener('submit', event => {
         const form = event.target;
-        if (form.matches('[data-cart-add]')) { event.preventDefault(); addProduct(form); }
+        if (form.matches('[data-cart-add]')) {
+            event.preventDefault();
+            selectionChanged(form, true);
+            clearTimeout(selectionState(form).timer);
+            selectionState(form).timer = null;
+            saveSelection(form);
+        }
         if (form.matches('[data-cart-update]')) {
             event.preventDefault();
             const input = form.querySelector('[data-cart-quantity]');
@@ -500,21 +548,17 @@
         if (event.target.matches('[data-cart-quantity]')) quantityChanged(event.target);
         else if (event.target.matches('.quantity-picker input')) {
             const form = event.target.form;
-            if (form?.matches('[data-cart-add]')) {
-                const state = selectionState(form);
-                state.revision += 1;
-                state.dirty = event.target.value !== String(state.confirmed);
-                updateAddControls(form);
-                scheduleSelectionRemoval(form);
-                updateBusy();
-            } else updateStepper(event.target);
+            if (form?.matches('[data-cart-add]')) selectionChanged(form);
+            else updateStepper(event.target);
         }
     });
     document.addEventListener('change', event => {
         if (event.target.matches('[data-cart-quantity]')) quantityChanged(event.target, true);
+        else if (event.target.form?.matches('[data-cart-add]') && event.target.name === 'quantity') selectionChanged(event.target.form, true);
     });
     document.addEventListener('focusout', event => {
         if (event.target.matches('[data-cart-quantity]') && quantityError(event.target)) quantityChanged(event.target, true);
+        else if (event.target.form?.matches('[data-cart-add]') && event.target.name === 'quantity' && quantityError(event.target)) selectionChanged(event.target.form, true);
     });
     document.addEventListener('click', event => {
         if (event.target.closest('[data-cart-notice-close]')) notice.hidden = true;
@@ -539,7 +583,7 @@
 
     function reconcile(force = false) {
         if (reconcileQueued) { reconcileNeeded = true; return; }
-        if (pending || selectionRemovalPending() || (!force && [...rowStates.values()].some(state => state.dirty || state.queued || state.removing))) {
+        if (pending || (!force && selectionPending()) || (!force && [...rowStates.values()].some(state => state.dirty || state.queued || state.removing))) {
             reconcileNeeded = true;
             return;
         }

@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="{{ asset('css/shop.css') }}?v={{ filemtime(public_path('css/shop.css')) }}">
     @stack('head')
 </head>
-<body>
+<body @auth class="has-floating-cart" @endauth>
 <a href="#contenido" class="skip-link">Ir al contenido</a>
 <div class="announcement">Pequeños cuidados, grandes momentos <span aria-hidden="true">·</span> Pagos con tarjeta de prueba</div>
 <header class="store-header">
@@ -36,7 +36,6 @@
             </form>
             <div class="header-actions">
                 <a class="account-link" href="{{ route('profile') }}">@include('shop.partials.icon', ['name' => 'user'])<span><small>Hola, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</small><strong>Mi cuenta</strong></span></a>
-                <a class="cart-link" data-cart-link href="{{ route('cart') }}" aria-label="Carrito, {{ $cartCount }} {{ $cartCount === 1 ? 'unidad' : 'unidades' }}">@include('shop.partials.icon', ['name' => 'cart'])<span class="cart-badge" data-cart-count>{{ $cartCount }}</span><strong>Carrito</strong></a>
             </div>
         @else
             <div class="guest-header-note">@include('shop.partials.icon', ['name' => 'heart']) Un lugar para cuidar de ellos</div>
@@ -73,6 +72,11 @@
     <div class="container footer-bottom"><span>© {{ now()->year }} {{ $storeName }}.</span><span>Pago simulado · Sin cobros bancarios</span>@auth<form method="post" action="{{ route('logout') }}">@csrf<button class="text-button">Cerrar sesión @include('shop.partials.icon', ['name' => 'logout'])</button></form>@endauth</div>
 </footer>
 @auth
+    <a class="cart-link floating-cart" data-cart-link href="{{ route('cart') }}" aria-label="Carrito, {{ $cartCount }} {{ $cartCount === 1 ? 'unidad' : 'unidades' }}">
+        <span class="floating-cart-icon" aria-hidden="true">@include('shop.partials.icon', ['name' => 'cart'])</span>
+        <span class="floating-cart-copy"><strong>Ver carrito</strong><small data-cart-floating-status>{{ $cartCount }} {{ $cartCount === 1 ? 'unidad' : 'unidades' }}</small></span>
+        <span class="cart-badge" data-cart-count aria-hidden="true">{{ $cartCount }}</span>
+    </a>
     <div class="cart-toast" data-cart-notice data-cart-state-url="{{ route('cart.state') }}" hidden role="status" aria-live="polite" aria-atomic="true"><div><span data-cart-notice-message></span><button type="button" class="cart-retry" data-cart-retry hidden>Revisar carrito</button></div><button type="button" data-cart-notice-close aria-label="Cerrar aviso">×</button></div>
     <script src="{{ asset('js/cart.js') }}?v={{ filemtime(public_path('js/cart.js')) }}" defer></script>
 @endauth

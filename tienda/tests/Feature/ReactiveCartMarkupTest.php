@@ -55,6 +55,35 @@ class ReactiveCartMarkupTest extends TestCase
         $this->assertMatchesRegularExpression('/<noscript>.*?Actualizar cantidad.*?<\/noscript>/s', $response->getContent());
     }
 
+    public function test_the_store_has_one_floating_cart_with_the_current_unit_count(): void
+    {
+        $user = User::factory()->create();
+        $product = $this->product();
+        $this->actingAs($user)->postJson(route('cart.add', $product), ['quantity' => 3])->assertOk();
+
+        foreach ([route('catalog'), route('product.show', $product->slug), route('cart'), route('about')] as $url) {
+            $response = $this->get($url)->assertOk()
+                ->assertSee('class="cart-link floating-cart"', false)
+                ->assertSee('aria-label="Carrito, 3 unidades"', false)
+                ->assertSee('data-cart-floating-status', false)
+                ->assertSee('data-cart-count aria-hidden="true">3</span>', false);
+            $this->assertSame(1, substr_count($response->getContent(), 'data-cart-link'));
+            $this->assertSame(1, substr_count($response->getContent(), 'data-cart-count'));
+        }
+    }
+
+    public function test_the_empty_cart_remains_accessible_and_guests_do_not_see_the_floating_cart(): void
+    {
+        $this->get(route('login'))->assertOk()
+            ->assertDontSee('floating-cart', false)
+            ->assertDontSee('data-cart-link', false);
+
+        $this->actingAs(User::factory()->create())->get(route('catalog'))->assertOk()
+            ->assertSee('class="cart-link floating-cart"', false)
+            ->assertSee('aria-label="Carrito, 0 unidades"', false)
+            ->assertSee('data-cart-count aria-hidden="true">0</span>', false);
+    }
+
     private function product(): Product
     {
         $category = Category::create(['name' => 'Accesorios', 'slug' => 'accesorios-reactivos', 'is_active' => true]);

@@ -14,7 +14,7 @@ class CatalogQuantityTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_products_outside_the_cart_start_at_zero_with_the_add_button_disabled(): void
+    public function test_products_outside_the_cart_start_at_zero_with_automatic_quantity_controls(): void
     {
         $user = User::factory()->create();
         $product = $this->product();
@@ -22,11 +22,11 @@ class CatalogQuantityTest extends TestCase
 
         $catalog = $this->get(route('catalog'))->assertOk()->assertViewHas('cartQuantities', []);
         $this->assertSelectorQuantity($catalog, 'card-quantity-'.$product->id, 0);
-        $this->assertDisabledAddButton($catalog, $product);
+        $this->assertAutomaticSelection($catalog, $product);
 
         $detail = $this->get(route('product.show', $product->slug))->assertOk()->assertViewHas('cartQuantities', []);
         $this->assertSelectorQuantity($detail, 'product-quantity', 0);
-        $this->assertDisabledAddButton($detail, $product);
+        $this->assertAutomaticSelection($detail, $product);
     }
 
     public function test_total_selections_are_idempotent_and_catalog_reflects_cart_updates_and_removals(): void
@@ -54,7 +54,7 @@ class CatalogQuantityTest extends TestCase
         $this->deleteJson(route('cart.remove', $product))->assertOk()->assertJsonPath('count', 0);
         $catalog = $this->get(route('catalog'))->assertOk()->assertViewHas('cartQuantities', []);
         $this->assertSelectorQuantity($catalog, 'card-quantity-'.$product->id, 0);
-        $this->assertDisabledAddButton($catalog, $product);
+        $this->assertAutomaticSelection($catalog, $product);
         $this->assertSame(10, $product->fresh()->stock);
         $this->assertSame(0, Order::query()->count());
     }
@@ -119,10 +119,13 @@ class CatalogQuantityTest extends TestCase
         $this->assertStringContainsString('value="'.$quantity.'"', $matches[0]);
     }
 
-    private function assertDisabledAddButton(TestResponse $response, Product $product): void
+    private function assertAutomaticSelection(TestResponse $response, Product $product): void
     {
         $this->assertSame(1, preg_match('/<form\b[^>]*data-cart-add\b[^>]*data-product-id="'.$product->id.'"[^>]*>(.*?)<\/form>/s', $response->getContent(), $matches));
-        $this->assertMatchesRegularExpression('/<button\b[^>]*type="submit"[^>]*\bdisabled\b/', $matches[1]);
+        $htmlWithJavaScript = preg_replace('/<noscript>.*?<\/noscript>/s', '', $matches[1]);
+        $this->assertDoesNotMatchRegularExpression('/<button\b[^>]*type="submit"/', $htmlWithJavaScript);
+        $this->assertStringContainsString('Cambia la cantidad; se guarda automáticamente.', $htmlWithJavaScript);
+        $this->assertMatchesRegularExpression('/<noscript>.*?Guardar cantidad en carrito.*?<\/noscript>/s', $matches[1]);
     }
 
     private function product(string $name = 'Pelota con cantidad recordada'): Product
