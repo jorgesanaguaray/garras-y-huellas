@@ -7,6 +7,7 @@ use App\Models\Catalog;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\StoreSetting;
 use App\Rules\PasswordByteLength;
 use App\Services\CheckoutService;
 use App\Services\OrderService;
@@ -66,7 +67,7 @@ class StorefrontController extends Controller
 
     public function about(): View
     {
-        return view('shop.about');
+        return view('shop.about', ['store' => StoreSetting::current()]);
     }
 
     public function cart(Request $request): View

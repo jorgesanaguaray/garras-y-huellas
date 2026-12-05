@@ -315,6 +315,8 @@ form { margin: 0; }
 .about-hero h1 { font-size: 43px; letter-spacing: -1.3px; margin: 15px 0 20px; line-height: 1.16; position: relative; z-index: 1; }
 .about-hero p { max-width: 650px; line-height: 1.9; font-size: 13px; position: relative; z-index: 1; white-space: pre-line; }
 .about-hero .button { margin-top: 25px; }
+.about-story { margin-top: 35px; }
+.about-story > p { max-width: 90ch; font-size: 14px; line-height: 1.9; }
 .about-hero-paw { position: absolute; right: 55px; top: 48px; color: #d0ddc2; transform: rotate(15deg); }
 .about-hero-paw .icon { width: 230px; height: 230px; }
 .mission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin: 35px 0 50px; }
@@ -342,8 +344,8 @@ form { margin: 0; }
 .faq-items details { border-bottom: 1px solid var(--line); padding: 15px 0; }
 .faq-items details:first-child { padding-top: 0; }
 .faq-items details:last-child { border-bottom: 0; }
-.faq-items summary { cursor: pointer; font-weight: 600; font-size: 12px; }
-.faq-items details p { font-size: 11px; line-height: 1.9; margin-top: 13px; }
+.faq-items summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.faq-items details p { font-size: 13px; line-height: 1.9; margin-top: 13px; }
 .about-cta { display: flex; justify-content: space-between; align-items: center; gap: 25px; padding: 35px 45px; background: #eaf0e3; border-radius: 20px; }
 .about-cta h2 { font-size: 30px; line-height: 1.2; margin-top: 10px; letter-spacing: -.7px; }
 .store-footer { background: #f0f3e9; border-top: 1px solid var(--line); padding: 40px 0 18px; }
@@ -608,7 +610,7 @@ form { margin: 0; }
     .team-card p { font-size: 10px; }
     .faq-section { grid-template-columns: 1fr; gap: 22px; padding: 27px 24px; margin-bottom: 30px; }
     .faq-section h2 { font-size: 26px; }
-    .faq-items summary { font-size: 12px; }
+    .faq-items summary { font-size: 14px; }
     .about-cta { flex-direction: column; align-items: flex-start; padding: 28px; }
     .about-cta h2 { font-size: 28px; }
     .store-footer { padding-top: 30px; }
