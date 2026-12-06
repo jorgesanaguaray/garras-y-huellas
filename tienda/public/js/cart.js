@@ -33,7 +33,7 @@
     function stateFor(input) {
         const id = input.form.dataset.productId;
         if (!rowStates.has(id)) {
-            rowStates.set(id, { id, confirmed: Number(input.value), revision: 0, dirty: false, queued: false, removing: false, timer: null });
+            rowStates.set(id, { id, confirmed: Number(input.value), revision: 0, dirty: false, queued: false, removing: false, timer: null, inFlightQuantity: null, restorePending: false });
         }
         return rowStates.get(id);
     }
@@ -73,11 +73,16 @@
         if (input) {
             if (error) input.setAttribute('aria-invalid', 'true');
             else input.removeAttribute('aria-invalid');
+            input.closest('.quantity-picker')?.classList?.toggle('is-invalid', error);
         }
     }
 
     function selectionPending() {
-        return [...selectionStates.values()].some(state => state.dirty || state.timer !== null || state.queued);
+        return [...selectionStates.values()].some(state => state.timer !== null || state.queued);
+    }
+
+    function cartRowsPending() {
+        return [...rowStates.values()].some(state => state.timer !== null || state.queued || state.removing);
     }
 
     function scheduleSelection(form, delay = 300) {
@@ -101,10 +106,12 @@
         state.timer = null;
         const error = quantityError(input);
         state.restorePending = false;
-        if (error && commit) {
-            input.value = String(state.inFlightQuantity ?? state.confirmed);
-            state.restorePending = state.inFlightQuantity !== null;
-            state.dirty = false;
+        if (error) {
+            if (commit) {
+                input.value = String(state.inFlightQuantity ?? state.confirmed);
+                state.restorePending = state.inFlightQuantity !== null;
+                state.dirty = false;
+            } else state.dirty = input.value !== String(state.confirmed);
             selectionFeedback(form, error, true);
         } else {
             state.dirty = input.value !== String(state.confirmed);
@@ -126,6 +133,7 @@
             state.confirmed = Number(line?.quantity || 0);
             form.dataset.cartConfirmedQuantity = String(state.confirmed);
             const previousMaximum = Number(input.max);
+            const previouslyInvalid = Boolean(quantityError(input));
             if (line) {
                 input.max = Number(line.max_quantity);
                 // An unavailable item already in the cart can still be set to zero.
@@ -135,13 +143,15 @@
                 ? state.revision === context.selectionRevision || state.restorePending : !state.dirty && !state.queued);
             if (mayReplaceValue) input.value = String(state.confirmed);
             state.dirty = input.value !== String(state.confirmed);
-            if (line && Number(input.max) < previousMaximum && state.dirty && input.value !== '' && quantityError(input)) {
+            if (line && Number(input.max) < previousMaximum && state.dirty && input.value !== '' && quantityError(input) && !previouslyInvalid) {
                 input.value = String(state.inFlightQuantity ?? state.confirmed);
                 state.dirty = false;
                 state.restorePending = state.inFlightQuantity !== null;
                 clearTimeout(state.timer);
                 state.timer = null;
                 selectionFeedback(form, 'Las existencias cambiaron. Revisa la disponibilidad o elige 0 para retirar el producto.', true);
+            } else if (state.dirty && quantityError(input)) {
+                selectionFeedback(form, quantityError(input), true);
             }
             updateAddControls(form);
         });
@@ -170,6 +180,7 @@
         const output = input.form.querySelector('[data-cart-field-error]');
         input.toggleAttribute('aria-invalid', Boolean(message));
         if (message) input.setAttribute('aria-invalid', 'true');
+        input.closest('.quantity-picker')?.classList?.toggle('is-invalid', Boolean(message));
         if (output) {
             output.textContent = message;
             output.hidden = !message;
@@ -182,7 +193,7 @@
     }
 
     function updateBusy() {
-        const busy = unsynchronized || pending > 0 || selectionPending() || [...rowStates.values()].some(state => state.dirty || state.queued || state.removing);
+        const busy = unsynchronized || pending > 0 || selectionPending() || cartRowsPending();
         document.querySelectorAll('[data-cart-checkout], [data-cart-link]').forEach(link => {
             link.classList.toggle('is-disabled', busy);
             link.setAttribute('aria-disabled', String(busy));
@@ -206,7 +217,7 @@
             setTimeout(() => {
                 reconcileScheduled = false;
                 if (reconcileNeeded && !reconcileQueued && !pending && !selectionPending()
-                    && ![...rowStates.values()].some(state => state.dirty || state.queued || state.removing)) reconcile();
+                    && !cartRowsPending()) reconcile();
             }, 0);
         }
     }
@@ -316,7 +327,7 @@
                 if (!input) continue;
                 const state = stateFor(input);
                 const mayReplaceValue = context.resetEdits || (context.id === id
-                    ? state.revision === context.revision
+                    ? state.revision === context.revision || state.restorePending
                     : !state.dirty && !state.queued);
                 state.confirmed = Number(line.quantity);
                 input.max = Math.max(1, Number(line.max_quantity));
@@ -327,6 +338,7 @@
                     fieldError(input, '');
                 } else {
                     state.dirty = input.value !== String(state.confirmed);
+                    if (quantityError(input)) fieldError(input, quantityError(input));
                 }
                 updateStepper(input);
                 element.querySelector('[data-cart-line-price]').textContent = currency.format(line.line_cents / 100);
@@ -355,9 +367,12 @@
         try { localStorage.setItem('shop-cart-updated', String(Date.now())); } catch { /* Storage can be unavailable in private mode. */ }
     }
 
-    function restoreQuantity(input, state, message) {
-        input.value = state.confirmed;
+    function restoreQuantity(input, state, message, usePending = false) {
+        input.value = String(usePending ? state.inFlightQuantity ?? state.confirmed : state.confirmed);
+        state.restorePending = usePending && state.inFlightQuantity !== null;
         state.dirty = false;
+        clearTimeout(state.timer);
+        state.timer = null;
         fieldError(input, message);
         updateStepper(input);
         rowStatus(state.id, '');
@@ -367,25 +382,38 @@
     function scheduleQuantity(input, delay = 300) {
         const state = stateFor(input);
         clearTimeout(state.timer);
+        state.timer = null;
         if (state.removing || !state.dirty || quantityError(input)) return;
-        state.timer = setTimeout(() => saveQuantity(input), delay);
+        state.timer = setTimeout(() => {
+            state.timer = null;
+            saveQuantity(input);
+            updateBusy();
+        }, delay);
     }
 
     function quantityChanged(input, commit = false) {
         const state = stateFor(input);
         state.revision += 1;
+        state.restorePending = false;
         state.dirty = input.value !== String(state.confirmed);
         clearTimeout(state.timer);
+        state.timer = null;
         const error = quantityError(input);
-        if (error && commit) {
-            restoreQuantity(input, state, error);
+        if (error) {
+            if (commit) restoreQuantity(input, state, error, true);
+            else {
+                fieldError(input, error);
+                updateStepper(input);
+                rowStatus(state.id, '');
+                updateBusy();
+            }
             return;
         }
         fieldError(input, '');
         updateStepper(input);
         rowStatus(state.id, state.dirty ? 'Pendiente de guardar…' : '');
+        scheduleQuantity(input);
         updateBusy();
-        if (!error) scheduleQuantity(input);
     }
 
     function saveQuantity(input) {
@@ -393,7 +421,7 @@
         if (unsynchronized || state.queued || state.removing || !state.dirty || !input.isConnected || quantityError(input)) return;
         state.queued = true;
         enqueue(async () => {
-            let revision = state.revision;
+            let revision = null;
             let removalControls = [];
             try {
                 if (unsynchronized || !input.isConnected || state.removing || quantityError(input)) return;
@@ -403,6 +431,7 @@
                     return;
                 }
                 revision = state.revision;
+                state.inFlightQuantity = quantity;
                 const body = new FormData(input.form);
                 body.set('quantity', quantity);
                 if (quantity === 0) {
@@ -415,18 +444,21 @@
                 const result = await request(input.form.action, body);
                 applyPayload(result, { id: state.id, revision });
                 announceChange();
-                if (state.revision === revision) rowStatus(state.id, 'Guardado');
+                if (state.revision === revision || state.restorePending) rowStatus(state.id, 'Guardado');
             } catch (error) {
-                if (error.uncertain || error.status === 422 || error.status === 404) await recoverState();
-                if (input.isConnected && state.revision === revision) restoreQuantity(input, state, error.message);
+                if (error.uncertain || error.status === 422 || error.status === 404) await recoverState({ id: state.id, revision });
+                if (input.isConnected && (state.revision === revision || state.restorePending)) restoreQuantity(input, state, error.message);
                 notify(error.message, true);
             } finally {
                 state.queued = false;
+                state.inFlightQuantity = null;
+                state.restorePending = false;
                 state.removing = false;
                 removalControls.forEach(([control, disabled]) => { control.disabled = disabled; });
                 if (input.isConnected) updateStepper(input);
                 row(state.id)?.removeAttribute('aria-busy');
-                if (input.isConnected && state.dirty && !quantityError(input) && !state.removing) scheduleQuantity(input, 0);
+                if (revision !== null && state.revision !== revision && input.isConnected && state.dirty
+                    && !quantityError(input) && !state.removing && !unsynchronized) scheduleQuantity(input, 0);
                 updateBusy();
             }
         });
@@ -494,6 +526,7 @@
         const state = stateFor(input);
         if (state.removing) return;
         clearTimeout(state.timer);
+        state.timer = null;
         state.removing = true;
         state.dirty = false;
         const body = new FormData(form);
@@ -539,6 +572,7 @@
             const input = form.querySelector('[data-cart-quantity]');
             quantityChanged(input, true);
             clearTimeout(stateFor(input).timer);
+            stateFor(input).timer = null;
             saveQuantity(input);
         }
         if (form.matches('[data-cart-remove]')) { event.preventDefault(); removeProduct(form); }
@@ -583,7 +617,7 @@
 
     function reconcile(force = false) {
         if (reconcileQueued) { reconcileNeeded = true; return; }
-        if (pending || (!force && selectionPending()) || (!force && [...rowStates.values()].some(state => state.dirty || state.queued || state.removing))) {
+        if (pending || (!force && selectionPending()) || (!force && cartRowsPending())) {
             reconcileNeeded = true;
             return;
         }

@@ -669,6 +669,8 @@ form { margin: 0; }
 .quantity-label { display: block; margin-bottom: 5px; font-size: 11px; font-weight: 600; }
 .quantity-picker { display: flex; width: max-content; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
 .quantity-picker:focus-within { border-color: var(--green); box-shadow: 0 0 0 2px #22634e20; }
+.quantity-picker.is-invalid { border-color: #ad483b; box-shadow: 0 0 0 2px #ad483b20; }
+.quantity-picker.is-invalid input[type="number"] { background: #fff4f1; }
 .quantity-picker input[type="number"] { width: 44px; min-width: 0; height: 38px; margin: 0; border: 0; border-radius: 0; padding: 6px 2px; text-align: center; font-size: 13px; appearance: textfield; -moz-appearance: textfield; }
 .quantity-picker input[type="number"]::-webkit-inner-spin-button, .quantity-picker input[type="number"]::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .quantity-picker input:focus { outline: 0; }
